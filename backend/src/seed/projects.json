@@ -1,0 +1,57 @@
+[
+  {
+    "title": "GoalScore AI",
+    "slug": "goalscore-ai",
+    "githubUrl": "https://github.com/aswinrajkallil/Goal_Score_AI",
+    "liveUrl": "https://goalscore.aswinraj.dev",
+    "order": 0,
+    "published": true
+  },
+  {
+    "title": "JAR AI",
+    "slug": "jar-ai",
+    "githubUrl": "https://github.com/aswinrajkallil/jar-ai-assistant",
+    "liveUrl": "https://jar.aswinraj.dev",
+    "order": 1,
+    "published": true
+  },
+  {
+    "title": "GitHub Finder",
+    "slug": "github-finder",
+    "githubUrl": "https://github.com/aswinrajkallil/github-finder",
+    "liveUrl": "https://devfinder.aswinraj.dev",
+    "order": 2,
+    "published": true
+  },
+  {
+    "title": "Weather App",
+    "slug": "weather-app",
+    "githubUrl": "https://github.com/aswinrajkallil/weather-app",
+    "liveUrl": "https://weather.aswinraj.dev",
+    "order": 3,
+    "published": true
+  },
+  {
+    "title": "Notes App",
+    "slug": "notes-app",
+    "githubUrl": "https://github.com/aswinrajkallil/note-app",
+    "liveUrl": "https://notes.aswinraj.dev",
+    "order": 4,
+    "published": true
+  },
+  {
+    "title": "Todo App",
+    "slug": "todo-app",
+    "githubUrl": "https://github.com/aswinrajkallil/todo-app",
+    "liveUrl": "https://todo.aswinraj.dev",
+    "order": 5,
+    "published": true
+  },
+  {
+    "title": "Portfolio",
+    "slug": "portfolio",
+    "githubUrl": "https://github.com/aswinrajkallil/portfoliosite",
+    "order": 6,
+    "published": true
+  }
+]

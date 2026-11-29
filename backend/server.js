@@ -1,12 +1,18 @@
 import mongoose from 'mongoose'
-import {createApp,configId} from './src/app.js'
 import {connect} from './src/database.js'
-import {models} from './src/models.js'
-import legacy from './scripts/legacyKnowledge.js'
-try {
-  const app=createApp()
-  if(!process.env.OPENROUTER_API_KEY) throw Error()
-  await connect()
-  await models['chat-config'].updateOne({_id:configId},{$setOnInsert:{instructions:legacy.systemPrompt}},{upsert:true})
-  app.listen(process.env.PORT||5000)
-} catch {console.error('Startup failed. Check required environment settings and MongoDB connectivity.');await mongoose.disconnect();process.exitCode=1}
+import {createApp} from './src/app.js'
+try{
+ const app=createApp()
+ if(process.env.NODE_ENV==='production'){
+  for(const key of ['FRONTEND_ORIGINS','APP_URL','OPENROUTER_API_KEY','OPENROUTER_MODEL','RESEND_API_KEY','CONTACT_FROM','CONTACT_TO','CLOUDINARY_CLOUD_NAME','CLOUDINARY_API_KEY','CLOUDINARY_API_SECRET'])if(!process.env[key])throw Error('Missing configuration')
+ }
+ await connect()
+ const server=app.listen(process.env.PORT||5000)
+ const shutdown=()=>{
+  const deadline=setTimeout(()=>process.exit(1),15000)
+  deadline.unref()
+  server.close(async()=>{try{await mongoose.disconnect()}finally{clearTimeout(deadline)}})
+ }
+ process.once('SIGINT',shutdown)
+ process.once('SIGTERM',shutdown)
+}catch{console.error('Backend startup failed. Check environment settings and MongoDB connectivity.');await mongoose.disconnect();process.exitCode=1}

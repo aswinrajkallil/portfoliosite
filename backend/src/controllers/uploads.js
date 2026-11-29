@@ -1,0 +1,16 @@
+import multer from 'multer'
+import {v2 as cloudinary} from 'cloudinary'
+import {fail} from '../middleware/http.js'
+const types=['image/jpeg','image/png','image/webp']
+export const imageUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0,parts:2},fileFilter(req,file,cb){if(types.includes(file.mimetype))cb(null,true);else cb(fail(415,'Use a JPEG, PNG or WebP image'))}}).single('image')
+export async function upload(req,res){
+ const b=req.file?.buffer
+ if(!b)throw fail(400,'Image is required')
+ const kind=b.subarray(0,3).toString('hex')==='ffd8ff'?types[0]:b.subarray(0,8).toString('hex')==='89504e470d0a1a0a'?types[1]:b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP'?types[2]:null
+ if(kind!==req.file.mimetype)throw fail(415,'Invalid image content')
+ cloudinary.config({cloud_name:process.env.CLOUDINARY_CLOUD_NAME,api_key:process.env.CLOUDINARY_API_KEY,api_secret:process.env.CLOUDINARY_API_SECRET})
+ try{
+  const result=await new Promise((resolve,reject)=>cloudinary.uploader.upload_stream({resource_type:'image',allowed_formats:['jpg','jpeg','png','webp'],folder:'portfolio'},(err,result)=>err?reject(err):resolve(result)).end(b))
+  res.status(201).json({url:result.secure_url,publicId:result.public_id})
+ }catch{throw fail(502,'Image upload failed')}
+}

@@ -8,7 +8,7 @@ try {
   const password = process.env.ADMIN_PASSWORD || ''
   if (password.length < 12 || Buffer.byteLength(password)>72) throw Error()
   await connect()
-  await Admin.create({email,hash:await bcrypt.hash(password,12)})
+  await Admin.create({email,passwordHash:await bcrypt.hash(password,12)})
   console.log('Admin created.')
 } catch { console.error('Creation failed. Check database access, unique email and password length (12 characters minimum, 72 bytes maximum).'); process.exitCode=1 }
 finally {await mongoose.disconnect()}

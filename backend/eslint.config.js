@@ -1,0 +1,1 @@
+export default [{ignores:['node_modules/**','coverage/**']},{files:['**/*.js'],languageOptions:{ecmaVersion:'latest',sourceType:'module'},rules:{'no-debugger':'error','no-unreachable':'error','no-duplicate-imports':'error'}}]
