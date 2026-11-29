@@ -78,3 +78,4 @@ pids
 
 # Local config
 *.local
+!.env.example
