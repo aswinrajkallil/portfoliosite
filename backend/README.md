@@ -4,6 +4,8 @@ Express 5 REST API for the portfolio and its admin panel. It requires Node.js 22
 
 ## Local setup
 
+From `backend/`, configure `.env` with a development or test MongoDB database before running a migration or seed. The example URI uses the `portfolio_dev` database.
+
 From `backend/`:
 
 ```sh
@@ -15,9 +17,9 @@ npm run seed
 npm start
 ```
 
-Open `http://localhost:5000/admin/`. The seed uses `$setOnInsert`; running it again does not overwrite existing projects, content, profile, settings, or admin credentials. Initial admin creation uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` only when there is no admin record.
+Open `http://localhost:5000/admin/`. The seed uses `$setOnInsert`; running it again does not overwrite existing projects, skills, content, profile, settings, or admin credentials. Initial admin creation uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` only when there is no admin record. The project and settings seed copy is kept in `src/seed/`; the seed includes the 11 roadmap projects plus the three older unpublished records.
 
-Run the migration before deploying code that reads the canonical field names. The migration reports counts in dry-run mode and keeps old fields in MongoDB after copying their values. Dates are stored as BSON dates and returned as ISO 8601 strings.
+Review the migration dry-run counts before applying it. `npm run migrate` fills only missing roadmap project `phase`/`status` values and missing new settings copy fields on existing documents; it does not overwrite populated values. `npm run migrate:fields` runs the older alias/date migration. Both migration commands connect to the configured database, so confirm `MONGODB_URI` points to a development or test database before running either. Dates are stored as BSON dates and returned as ISO 8601 strings.
 
 ## Environment
 
@@ -71,7 +73,7 @@ Uploads are checked against image magic bytes before being sent to Cloudinary. C
 
 ## Seed and migration
 
-Seed files are in `src/seed/`. Seeded project records include the seven existing records and the unpublished Katha, WoofTale, and Clinic stubs. Those three are intentionally unpublished and contain no descriptions. Add verified content through the admin panel after review.
+Seed files are in `src/seed/`. The project seed follows the frontend roadmap order and text. The older Katha, WoofTale, and Clinic records remain unpublished and contain no descriptions. Skills follow the order in `TechStack.jsx`; the separate animated icon list in `Snake.jsx` stays in the frontend.
 
 ```sh
 npm run migrate -- --dry-run
@@ -79,7 +81,7 @@ npm run migrate
 npm run seed
 ```
 
-The migration copies legacy project pairs to `techStack`, `summary`, `coverImage`, `status`, and `order`, copies certificate image/order fields and content ordering fields, converts date strings to BSON dates, and copies `Admin.hash` to `passwordHash` when the canonical value is empty. It leaves source fields intact. Do not run a production migration until the dry-run counts have been reviewed and a database backup exists.
+`npm run migrate -- --dry-run` prints counts for missing roadmap `phase`/`status` and new settings fields. `npm run migrate` fills those values only when the field is absent. Neither command seeds missing documents. `npm run migrate:fields -- --dry-run` previews the older alias/date/admin-field migration; `npm run migrate:fields` applies it. These commands leave source fields intact. Do not run a migration until the dry-run counts have been reviewed and a database backup exists.
 
 ## Tests and checks
 

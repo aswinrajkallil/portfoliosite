@@ -1,5 +1,24 @@
 {
   "heroTitle": "Aswin Raj K C",
   "heroSubtitle": "MERN Stack Developer & Problem Solver",
-  "availability": true
+  "heroDescription": "Developed and contributed to the Nexus project over a period of 6 months, building features using the MERN stack. Collaborated on planning, implementation, testing, and deployment while gaining hands-on experience in full-stack development.",
+  "availability": true,
+  "email": "aswinrajcholakuzhi@gmail.com",
+  "socials": {
+    "linkedin": "https://www.linkedin.com/in/aswinrajkallil/",
+    "github": "https://github.com/aswinrajkallil",
+    "instagram": "https://www.instagram.com/aswinraj.dev/"
+  },
+  "footerName": "Aswin Raj",
+  "footerTagline": "MERN Stack Developer | React Enthusiast",
+  "copyrightText": "c 2026 Aswin Raj. Built with React.",
+  "chatbotGreeting": "\u0007 Hi, I'm Jarvis AI.\n\u0007 I can answer questions about Aswin Raj K C.\n\u0007 Ask me about his projects, skills, education, or experience.",
+  "contactTitle": "Get In Touch",
+  "contactDescription": "Have a project in mind or just want to say hello? Feel free to reach out.",
+  "roadmapTitle": "Developer Roadmap",
+  "roadmapDescription": "My journey from React fundamentals to becoming a MERN Stack Developer.",
+  "techStackTitle": "Tech Stack",
+  "connectTitle": "Connect",
+  "technologiesTitle": "Technologies I Work With",
+  "technologiesDescription": "Building modern web applications using the MERN ecosystem."
 }

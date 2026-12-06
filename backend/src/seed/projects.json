@@ -1,57 +1,134 @@
 [
   {
+    "title": "E-Commerce App",
+    "slug": "e-commerce-app",
+    "summary": "Full-featured MERN e-commerce platform.",
+    "techStack": [],
+    "githubUrl": "",
+    "liveUrl": "",
+    "phase": "Phase 5",
+    "status": "planned",
+    "order": 0,
+    "published": true
+  },
+  {
+    "title": "MERN Blog",
+    "slug": "mern-blog",
+    "summary": "Blog platform with authentication and CRUD operations.",
+    "techStack": [],
+    "githubUrl": "",
+    "liveUrl": "",
+    "phase": "Phase 4",
+    "status": "planned",
+    "order": 1,
+    "published": true
+  },
+  {
+    "title": "Dashboard App",
+    "slug": "dashboard-app",
+    "summary": "Analytics dashboard with authentication and charts.",
+    "techStack": [],
+    "githubUrl": "",
+    "liveUrl": "",
+    "phase": "Phase 3",
+    "status": "planned",
+    "order": 2,
+    "published": true
+  },
+  {
+    "title": "Portfolio Website",
+    "slug": "portfolio",
+    "summary": "Personal portfolio showcasing skills and projects.",
+    "techStack": [],
+    "githubUrl": "https://github.com/aswinrajkallil/Portfolio",
+    "liveUrl": "https://aswinraj.dev",
+    "phase": "Phase 2",
+    "status": "completed",
+    "order": 3,
+    "published": true
+  },
+  {
     "title": "GoalScore AI",
     "slug": "goalscore-ai",
+    "summary": "AI-powered football analytics platform with live fixtures, match insights, statistics, and intelligent sports chat assistant.",
+    "techStack": [],
     "githubUrl": "https://github.com/aswinrajkallil/Goal_Score_AI",
     "liveUrl": "https://goalscore.aswinraj.dev",
-    "order": 0,
+    "phase": "Phase 2",
+    "status": "completed",
+    "order": 4,
     "published": true
   },
   {
     "title": "JAR AI",
     "slug": "jar-ai",
+    "summary": "AI chatbot application built with React and Node.js, featuring conversational AI and real-time responses.",
+    "techStack": [],
     "githubUrl": "https://github.com/aswinrajkallil/jar-ai-assistant",
     "liveUrl": "https://jar.aswinraj.dev",
-    "order": 1,
+    "phase": "Phase 2",
+    "status": "completed",
+    "order": 5,
+    "published": true
+  },
+  {
+    "title": "Expense Tracker",
+    "slug": "expense-tracker",
+    "summary": "Track expenses with charts and reports.",
+    "techStack": [],
+    "githubUrl": "",
+    "liveUrl": "",
+    "phase": "Phase 1",
+    "status": "in-progress",
+    "order": 6,
     "published": true
   },
   {
     "title": "GitHub Finder",
     "slug": "github-finder",
+    "summary": "Search GitHub users and repositories.",
+    "techStack": [],
     "githubUrl": "https://github.com/aswinrajkallil/github-finder",
     "liveUrl": "https://devfinder.aswinraj.dev",
-    "order": 2,
+    "phase": "Phase 1",
+    "status": "completed",
+    "order": 7,
     "published": true
   },
   {
     "title": "Weather App",
     "slug": "weather-app",
+    "summary": "Real-time weather forecasting application.",
+    "techStack": [],
     "githubUrl": "https://github.com/aswinrajkallil/weather-app",
     "liveUrl": "https://weather.aswinraj.dev",
-    "order": 3,
+    "phase": "Phase 1",
+    "status": "completed",
+    "order": 8,
     "published": true
   },
   {
     "title": "Notes App",
     "slug": "notes-app",
+    "summary": "Create, edit and manage notes.",
+    "techStack": [],
     "githubUrl": "https://github.com/aswinrajkallil/note-app",
     "liveUrl": "https://notes.aswinraj.dev",
-    "order": 4,
+    "phase": "Phase 1",
+    "status": "completed",
+    "order": 9,
     "published": true
   },
   {
     "title": "Todo App",
     "slug": "todo-app",
+    "summary": "Task management application.",
+    "techStack": [],
     "githubUrl": "https://github.com/aswinrajkallil/todo-app",
     "liveUrl": "https://todo.aswinraj.dev",
-    "order": 5,
-    "published": true
-  },
-  {
-    "title": "Portfolio",
-    "slug": "portfolio",
-    "githubUrl": "https://github.com/aswinrajkallil/portfoliosite",
-    "order": 6,
+    "phase": "Phase 1",
+    "status": "completed",
+    "order": 10,
     "published": true
   },
   {
@@ -59,21 +136,21 @@
     "slug": "katha",
     "githubUrl": "https://github.com/aswinrajkallil/katha",
     "liveUrl": "https://katha.aswinraj.dev",
-    "order": 7,
+    "order": 11,
     "published": false
   },
   {
     "title": "WoofTale",
     "slug": "wooftale",
     "githubUrl": "https://github.com/aswinrajkallil/WoofTale",
-    "order": 8,
+    "order": 12,
     "published": false
   },
   {
     "title": "Clinic",
     "slug": "clinic",
     "githubUrl": "https://github.com/aswinrajkallil/clinic",
-    "order": 9,
+    "order": 13,
     "published": false
   }
 ]

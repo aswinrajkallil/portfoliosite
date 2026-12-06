@@ -15,7 +15,8 @@
     "create-admin": "node scripts/createAdmin.js",
     "lint": "eslint .",
     "seed": "node src/seed/index.js",
-    "migrate": "node scripts/migrateFields.js"
+    "migrate": "node scripts/migrate-content.js",
+    "migrate:fields": "node scripts/migrateFields.js"
   },
   "keywords": [],
   "author": "",

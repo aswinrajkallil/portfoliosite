@@ -1,9 +1,9 @@
 [
-  { "name": "HTML", "order": 0 },
-  { "name": "CSS", "order": 1 },
-  { "name": "JavaScript", "order": 2 },
-  { "name": "React", "order": 3 },
-  { "name": "Node.js", "order": 4 },
-  { "name": "Express.js", "order": 5 },
-  { "name": "MongoDB", "order": 6 }
+  { "name": "HTML", "group": "Frontend", "order": 0 },
+  { "name": "CSS", "group": "Frontend", "order": 1 },
+  { "name": "JavaScript", "group": "Frontend", "order": 2 },
+  { "name": "React", "group": "Frontend", "order": 3 },
+  { "name": "Node.js", "group": "Backend", "order": 4 },
+  { "name": "Express.js", "group": "Backend", "order": 5 },
+  { "name": "MongoDB", "group": "Database", "order": 6 }
 ]
