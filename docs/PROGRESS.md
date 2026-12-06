@@ -13,3 +13,7 @@ Connected public sections and metadata to site data and switched contact submiss
 ## Phase 5 - Admin shell
 
 Added cookie-based admin login, section navigation, overview counts, health status, and shared form and draft components.
+
+## Phase 6 - Projects manager
+
+Added project editing, publication filters, ordering, image uploads, and confirmed deletion.

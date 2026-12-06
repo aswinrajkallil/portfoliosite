@@ -3,6 +3,7 @@ import {get,post} from '../lib/api.js'
 import {list,handleError} from './lib/adminApi.js'
 import {canLeave,clearDrafts} from './components/hooks.js'
 import {Badge,Button,PageHeader,EmptyState,Skeleton,Toast} from './components/UI.jsx'
+import Projects from './Projects.jsx'
 import Login from './Login.jsx'
 import './admin.css'
 
@@ -57,7 +58,7 @@ function Shell({email,logout,notify}){
     {current==='overview'?<><p>Server health <Badge>{health}</Badge></p><div className="cards">{collections.map(s=>{
       const card=cards[s]
       return <section className="panel" key={s}><h2>{link(s,label(s))}</h2>{!card?<Skeleton/>:card.error?<p>Could not load {s}.</p>:<><strong>{card.count}</strong>{s==='messages' && <p>{link(s,card.unread+' unread')}</p>}{s==='projects' && <p>{card.published} published · {card.count-card.published} drafts</p>}</>}</section>
-    })}</div><p>Changes on the live site can take about a minute to appear because public data is cached.</p></>:<EmptyState>{current?'Coming in the next phase':link('overview','Back to Overview')}</EmptyState>}</main></div></>
+    })}</div><p>Changes on the live site can take about a minute to appear because public data is cached.</p></>:current==='projects'?<Projects notify={notify}/>:<EmptyState>{current?'Coming in the next phase':link('overview','Back to Overview')}</EmptyState>}</main></div></>
 }
 export default function AdminApp(){
   const [email,setEmail]=useState(undefined),[error,setError]=useState(''),[notice,setNotice]=useState(null)
@@ -73,3 +74,4 @@ export default function AdminApp(){
   },[notify])
   return <div className="admin-shell">{email===undefined?<main><Skeleton/></main>:email?<Shell email={email} logout={()=>setEmail(null)} notify={notify}/>:<Login initialError={error} signedIn={signedIn}/>}<Toast notice={notice} dismiss={dismiss}/></div>
 }
+
