@@ -1,17 +1,17 @@
+import { useSite } from '../data/useSite.js'
 import { FaLinkedin, FaGithub, FaInstagram } from 'react-icons/fa';
 import { MdEmail } from 'react-icons/md';
 
 const Social = () => {
+  const { settings } = useSite();
   return (
     <div className="social-section">
-    <h4 className="section-heading">
-        Connect
-    </h4>
+    <h4 className="section-heading">{settings.connectTitle}</h4>
 
     <div className="social-links">
         <a
             className="social-link"
-            href="https://www.linkedin.com/in/aswinrajkallil/"
+            href={settings.socials.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
@@ -21,7 +21,7 @@ const Social = () => {
 
         <a
             className="social-link"
-            href="https://github.com/aswinrajkallil"
+            href={settings.socials.github}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
@@ -31,7 +31,7 @@ const Social = () => {
 
         <a
             className="social-link"
-            href="https://www.instagram.com/aswinraj.dev/"
+            href={settings.socials.instagram}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
@@ -41,7 +41,7 @@ const Social = () => {
 
         <a
             className="social-link"
-            href="mailto:aswinrajcholakuzhi@gmail.com"
+            href={"mailto:" + settings.email}
             aria-label="Email"
         >
             <MdEmail />

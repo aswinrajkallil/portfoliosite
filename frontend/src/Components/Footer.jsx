@@ -1,22 +1,20 @@
+import { useSite } from '../data/useSite.js'
 import { FaGithub, FaLinkedin, FaInstagram } from "react-icons/fa";
 import "./Footer.css";
 
 const Footer = () => {
+  const { settings } = useSite();
   return (
     <footer className="footer">
       <div className="footer-content">
 
-        <h3 className="footer-logo">
-          Aswin Raj
-        </h3>
+        <h3 className="footer-logo">{settings.footerName}</h3>
 
-        <p className="footer-text">
-          MERN Stack Developer | React Enthusiast
-        </p>
+        <p className="footer-text">{settings.footerTagline}</p>
 
         <div className="footer-socials">
           <a
-            href="https://github.com/aswinrajkallil"
+            href={settings.socials.github}
             target="_blank"
             rel="noreferrer"
           >
@@ -24,7 +22,7 @@ const Footer = () => {
           </a>
 
           <a
-            href="https://linkedin.com"
+            href={settings.socials.linkedin}
             target="_blank"
             rel="noreferrer"
           >
@@ -32,7 +30,7 @@ const Footer = () => {
           </a>
 
           <a
-            href="https://instagram.com/aswinraj.dev"
+            href={settings.socials.instagram}
             target="_blank"
             rel="noreferrer"
           >
@@ -42,9 +40,7 @@ const Footer = () => {
 
         <div className="footer-line"></div>
 
-        <p className="footer-copy">
-          © 2026 Aswin Raj. Built with React.
-        </p>
+        <p className="footer-copy">{settings.copyrightText}</p>
 
       </div>
     </footer>

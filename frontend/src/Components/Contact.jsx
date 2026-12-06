@@ -1,8 +1,10 @@
+import { useSite } from '../data/useSite.js'
 import { useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
+import { post } from "../lib/api.js";
 import './Contact.css';
 
 const Contact = () => {
+  const { settings } = useSite();
   const form = useRef();
 
   const [loading, setLoading] = useState(false);
@@ -69,13 +71,9 @@ const Contact = () => {
     setStatus(null);
     setLoading(true);
 
+    const hint = setTimeout(() => setStatus({ type: "waiting", text: "Waking up the server…" }), 5000);
     try {
-      await emailjs.sendForm(
-        "service_s1rbmqp",
-        "template_b3f5shs",
-        form.current,
-        "2_nEHkDgBK5IguBny"
-      );
+      await post("/api/contact", { name, email, message, website: formData.get("website") }, { timeout: 60000 });
 
       setStatus({
         type: "success",
@@ -85,14 +83,17 @@ const Contact = () => {
 
       form.current.reset();
     } catch (error) {
-      console.error(error);
+      if (error.status === 400) setErrors(Object.fromEntries(error.errors.map(({field, message}) => [field, message])));
 
       setStatus({
         type: "error",
         text:
+          error.status === 400 ? "Please check the highlighted fields." :
+          error.status === 429 ? "Too many messages. Please try again later." :
           "Unable to send your message right now. Please try again later.",
       });
     } finally {
+      clearTimeout(hint);
       setLoading(false);
     }
   };
@@ -103,15 +104,9 @@ const Contact = () => {
       className="contact-section"
     >
       <div className="contact-container">
-        <h2 className="section-title">
-          Get In Touch
-        </h2>
+        <h2 className="section-title">{settings.contactTitle}</h2>
 
-        <p className="section-description">
-          Have a project in mind or just want
-          to say hello? Feel free to reach
-          out.
-        </p>
+        <p className="section-description">{settings.contactDescription}</p>
 
         <form
           ref={form}
@@ -119,6 +114,7 @@ const Contact = () => {
           onSubmit={sendEmail}
           noValidate
         >
+          <input name="website" hidden aria-hidden="true" tabIndex={-1} autoComplete="off" defaultValue="" />
           <div className="input-group">
             <input
               className={`form-input ${
@@ -198,7 +194,7 @@ const Contact = () => {
                 <h4>
                   {status.type === "success"
                     ? "Message Delivered"
-                    : "Validation Error"}
+                    : status.type === "waiting" ? "Sending Message..." : "Validation Error"}
                 </h4>
 
                 <p>{status.text}</p>

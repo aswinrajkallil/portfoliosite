@@ -1,3 +1,4 @@
+import { useSite } from '../data/useSite.js'
 import {
   useState,
   useRef,
@@ -29,6 +30,7 @@ function BotMessage({ text }) {
 }
 
 const Chatbot = () => {
+  const { settings } = useSite();
   const [open, setOpen] = useState(false);
 
   const [input, setInput] = useState("");
@@ -37,13 +39,7 @@ const Chatbot = () => {
     useState(false);
 
   const [messages, setMessages] =
-    useState([
-      {
-        sender: "bot",
-        text:
-          "• Hi, I'm Jarvis AI.\n• I can answer questions about Aswin Raj K C.\n• Ask me about his projects, skills, education, or experience.",
-      },
-    ]);
+    useState([]);
 
   const messagesEndRef = useRef(null);
 
@@ -148,7 +144,7 @@ useEffect(() => {
           </div>
 
           <div className="chatbot-messages">
-            {messages.map(
+            {[{ sender: "bot", text: settings.chatbotGreeting }, ...messages].map(
               (msg, index) => (
                 <div
                   key={index}

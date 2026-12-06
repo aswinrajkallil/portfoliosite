@@ -1,3 +1,4 @@
+import { useSite } from '../data/useSite.js'
 import {
   SiMongodb,
   SiExpress,
@@ -25,6 +26,7 @@ const logos = [
 ];
 
 const Snake = () => {
+  const { settings } = useSite();
     const { scrollY } = useScroll();
     const x = useTransform(
     scrollY,
@@ -34,10 +36,8 @@ const Snake = () => {
   return (
     <div>
       <div className="snake-header">
-        <h2>Technologies I Work With</h2>
-        <p>
-            Building modern web applications using the MERN ecosystem.
-        </p>
+        <h2>{settings.technologiesTitle}</h2>
+        <p>{settings.technologiesDescription}</p>
     </div>
 
     <div className="tech-snake">

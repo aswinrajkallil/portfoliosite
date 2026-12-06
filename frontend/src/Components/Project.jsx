@@ -1,101 +1,13 @@
+import { useSite } from '../data/useSite.js'
 import { useState } from "react";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
 import "./Project.css";
 
-const projects = [
-  {
-    title: "E-Commerce App",
-    phase: "Phase 5",
-    status: "Planned",
-    description: "Full-featured MERN e-commerce platform.",
-    github: "#",
-    live: "#",
-  },
-  {
-    title: "MERN Blog",
-    phase: "Phase 4",
-    status: "Planned",
-    description: "Blog platform with authentication and CRUD operations.",
-    github: "#",
-    live: "#",
-  },
-  {
-    title: "Dashboard App",
-    phase: "Phase 3",
-    status: "Planned",
-    description: "Analytics dashboard with authentication and charts.",
-    github: "#",
-    live: "#",
-  },
-  {
-    title: "Portfolio Website",
-    phase: "Phase 2",
-    status: "Completed",
-    description: "Personal portfolio showcasing skills and projects.",
-    github: "https://github.com/aswinrajkallil/Portfolio",
-    live: "https://aswinraj.dev",
-  },
-  {
-    title: "GoalScore AI",
-    phase: "Phase 2",
-    status: "Completed",
-    description:
-      "AI-powered football analytics platform with live fixtures, match insights, statistics, and intelligent sports chat assistant.",
-    github: "https://github.com/aswinrajkallil/Goal_Score_AI",
-    live: "https://goalscore.aswinraj.dev",
-  },
-  {
-    title: "JAR AI",
-    phase: "Phase 2",
-    status: "Completed",
-    description:
-      "AI chatbot application built with React and Node.js, featuring conversational AI and real-time responses.",
-    github: "https://github.com/aswinrajkallil/jar-ai-assistant",
-    live: "https://jar.aswinraj.dev",
-  },
-  {
-    title: "Expense Tracker",
-    phase: "Phase 1",
-    status: "In Progress",
-    description: "Track expenses with charts and reports.",
-    github: "#",
-    live: "#",
-  },
-  {
-    title: "GitHub Finder",
-    phase: "Phase 1",
-    status: "Completed",
-    description: "Search GitHub users and repositories.",
-    github: "https://github.com/aswinrajkallil/github-finder",
-    live: "https://devfinder.aswinraj.dev",
-  },
-  {
-    title: "Weather App",
-    phase: "Phase 1",
-    status: "Completed",
-    description: "Real-time weather forecasting application.",
-    github: "https://github.com/aswinrajkallil/weather-app",
-    live: "https://weather.aswinraj.dev",
-  },
-  {
-    title: "Notes App",
-    phase: "Phase 1",
-    status: "Completed",
-    description: "Create, edit and manage notes.",
-    github: "https://github.com/aswinrajkallil/note-app",
-    live: "https://notes.aswinraj.dev",
-  },
-  {
-    title: "Todo App",
-    phase: "Phase 1",
-    status: "Completed",
-    description: "Task management application.",
-    github: "https://github.com/aswinrajkallil/todo-app",
-    live: "https://todo.aswinraj.dev",
-  },
-];
+const labels = { planned: "Planned", "in-progress": "In Progress", completed: "Completed" };
 
 const Roadmap = () => {
+  const { settings, projects: records } = useSite();
+  const projects = records.filter(p => p.published).sort((a,b) => a.order - b.order);
   const [showAll, setShowAll] = useState(false);
 
   const visibleProjects = showAll
@@ -108,11 +20,9 @@ const Roadmap = () => {
   return (
     <section className="roadmap-section">
       <div className="section-header">
-        <h2 className="section-title">Developer Roadmap</h2>
+        <h2 className="section-title">{settings.roadmapTitle}</h2>
 
-        <p className="section-description">
-          My journey from React fundamentals to becoming a MERN Stack Developer.
-        </p>
+        <p className="section-description">{settings.roadmapDescription}</p>
       </div>
 
 
@@ -158,19 +68,17 @@ const Roadmap = () => {
 
               <h3>{project.title}</h3>
 
-              <p>{project.description}</p>
+              <p>{project.summary || project.description}</p>
 
               <span
-                className={`status ${project.status
-                  .toLowerCase()
-                  .replace(/\s+/g, "-")}`}
+                className={`status ${project.status || ""}`}
               >
-                {project.status}
+                {labels[project.status]}
               </span>
 
               <div className="project-links">
                 <a
-                  href={project.live}
+                  href={project.liveUrl || '#'}
                   target="_blank"
                   rel="noreferrer"
                   className="live-btn"
@@ -180,7 +88,7 @@ const Roadmap = () => {
                 </a>
 
                 <a
-                  href={project.github}
+                  href={project.githubUrl || '#'}
                   target="_blank"
                   rel="noreferrer"
                   className="github-btn"

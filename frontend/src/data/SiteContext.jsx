@@ -88,7 +88,24 @@ export function SiteProvider({ children }) {
         }
     }, [])
 
-    const value = useMemo(() => ({ site, error, refresh }), [site, error, refresh])
+    const settings = useMemo(() => ({
+        ...fallbackSite.settings, ...site.settings,
+        socials: { ...fallbackSite.settings.socials, ...site.settings.socials },
+        seo: { ...fallbackSite.settings.seo, ...site.settings.seo },
+    }), [site.settings])
+    useEffect(() => {
+        const original = document.title
+        document.title = settings.seo.title || original
+        let meta
+        if (settings.seo.description) {
+            meta = document.createElement('meta')
+            meta.name = 'description'
+            meta.content = settings.seo.description
+            document.head.appendChild(meta)
+        }
+        return () => { document.title = original; meta?.remove() }
+    }, [settings.seo])
+    const value = useMemo(() => ({ site: { ...site, settings }, error, refresh }), [site, settings, error, refresh])
     return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>
 }
 
