@@ -9,3 +9,7 @@
 ## Phase 4 - Public content
 
 Connected public sections and metadata to site data and switched contact submissions to the backend API.
+
+## Phase 5 - Admin shell
+
+Added cookie-based admin login, section navigation, overview counts, health status, and shared form and draft components.

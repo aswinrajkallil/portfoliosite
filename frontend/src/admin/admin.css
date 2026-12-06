@@ -1,0 +1,36 @@
+.admin-shell{min-height:100vh;background:var(--bg);color:var(--text-primary);font:1rem/1.5 Inter,sans-serif;padding:1rem;color-scheme:dark;cursor:auto}
+.admin-shell :focus-visible{outline:3px solid #b8aaff;outline-offset:3px}
+.admin-shell header,.admin-shell .panel,.admin-shell nav,.admin-shell dialog{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.admin-shell header{display:flex;align-items:center;gap:1rem;justify-content:flex-end;flex-wrap:wrap}
+.admin-shell header span{overflow-wrap:anywhere}
+.admin-shell .workspace{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1rem;margin-top:1rem}
+.admin-shell main{min-width:0;padding:1rem}
+.admin-shell nav{align-self:start}
+.admin-shell nav a{display:block;padding:.5rem .75rem;border-radius:6px}
+.admin-shell nav a[aria-current=page],.admin-shell .primary{background:#5338b0;color:white}
+.admin-shell a:hover{text-decoration:underline}
+.admin-shell h1{font-size:1.75rem;margin-bottom:1rem}
+.admin-shell h2{font-size:1rem;color:#c5baff}
+.admin-shell .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem;margin:1rem 0}
+.admin-shell strong{font-size:2rem}
+.admin-shell .badge{padding:.15rem .5rem;border-radius:1rem;background:#302548;color:#e4dcff}
+.admin-shell button,.admin-shell input,.admin-shell select,.admin-shell textarea{font:inherit;color:inherit;background:#19191d;border:1px solid #505058;border-radius:6px;padding:.45rem .75rem}
+.admin-shell button{cursor:pointer}
+.admin-shell button:disabled{opacity:.65;cursor:wait}
+.admin-shell .login{max-width:27rem;margin:12vh auto;padding:1.5rem}
+.admin-shell fieldset{border:0}
+.admin-shell fieldset button{margin:0 .5rem .5rem 0}
+.admin-shell .field{display:grid;gap:.25rem;margin-bottom:.75rem}
+.admin-shell small,.admin-shell .error{color:#ffa9a9}
+.admin-shell .toast{position:fixed;bottom:1rem;right:1rem;max-width:90vw;background:#242428;border:1px solid currentColor;padding:.75rem;border-radius:8px;z-index:4}
+.admin-shell .success{color:#9be7b8}
+.admin-shell dialog{margin:auto;color:white}
+.admin-shell dialog::backdrop{background:#000a}
+.admin-shell .skip{position:absolute;left:-100vw}
+.admin-shell .skip:focus{left:1rem;z-index:5;background:#221a39;padding:.5rem}
+.admin-shell .menu{display:none}
+.admin-shell .spinner{display:inline-block;width:1em;height:1em;border:2px solid;border-right-color:transparent;border-radius:50%;margin-right:.5rem;animation:admin-spin .8s linear infinite}
+.admin-shell .skeleton{display:inline-block;border-radius:4px;padding:.25rem .75rem;background:#222126;color:#bebbc8}
+@keyframes admin-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.admin-shell .menu{display:block}.admin-shell header{justify-content:flex-start;gap:.5rem}.admin-shell .workspace{display:block;position:relative}.admin-shell nav{position:absolute;z-index:2;width:min(16rem,90%);visibility:hidden;transform:translateX(-110%);transition:transform .18s ease}.admin-shell nav.open{visibility:visible;transform:none}}
+@media(prefers-reduced-motion:reduce){.admin-shell *{animation:none!important;transition:none!important}}
