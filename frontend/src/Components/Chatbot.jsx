@@ -1,8 +1,9 @@
-import React, {
+import {
   useState,
   useRef,
   useEffect,
 } from "react";
+import { post } from "../lib/api.js";
 import {
   FaRobot,
   FaTimes,
@@ -55,19 +56,10 @@ const Chatbot = () => {
 useEffect(() => {
   const warmup = async () => {
     try {
-      await fetch(
-        `${import.meta.env.VITE_API_URL}/api/chat`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            message: "Warmup request",
-          }),
-        }
-      );
-    } catch {}
+      await post("/api/chat", { message: "Warmup request" });
+    } catch {
+      // Warming the API is best effort.
+    }
   };
 
   warmup();
@@ -92,26 +84,9 @@ useEffect(() => {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/chat`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
-          body: JSON.stringify({
-            message: currentMessage,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("API Error");
-      }
-
-      const data =
-        await response.json();
+      const data = await post("/api/chat", {
+        message: currentMessage,
+      });
 
       setMessages((prev) => [
         ...prev,

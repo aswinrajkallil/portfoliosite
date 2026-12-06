@@ -1,4 +1,3 @@
-import React from 'react'
 import resume from '../assets/Aswinraj_resume.pdf'
 
 const Hero = () => {
