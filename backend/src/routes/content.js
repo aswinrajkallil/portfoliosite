@@ -3,11 +3,23 @@ import {models,inputs} from '../models.js'
 import {Settings,settingsId,settingsInput} from '../models/portfolio.js'
 import {validate,fail} from '../middleware/http.js'
 import {invalidate} from '../controllers/chat.js'
-import {destroyCloudinaryImage,imageUpload,upload} from '../controllers/uploads.js'
+import {destroyCloudinaryImage,imageUpload,pdfUpload,upload,uploadPdf} from '../controllers/uploads.js'
 export const publicContent=Router(), adminContent=Router()
 publicContent.use((req,res,next)=>{
  res.set('Cache-Control','public, max-age=60, stale-while-revalidate=300')
  next()
+})
+publicContent.get('/site',async(req,res)=>{
+ const [settings,projects,skills,experience,education,certificates,profile]=await Promise.all([
+  Settings.findById(settingsId).lean(),
+  models.projects.find({published:true}).sort({order:1,_id:1}).lean(),
+  models.skills.find().sort({order:1,_id:1}).lean(),
+  models.experience.find().sort({order:1,_id:1}).lean(),
+  models.education.find().sort({order:1,_id:1}).lean(),
+  models.certificates.find({published:true}).sort({order:1,_id:1}).lean(),
+  models.profile.findOne().sort({updatedAt:-1}).lean()
+ ])
+ res.json({settings:settings||{},projects,skills,experience,education,certificates,profile:profile||{}})
 })
 async function result(res,query){
  const row=await query
@@ -66,3 +78,4 @@ adminContent.patch('/settings',validate(settingsInput),async(req,res)=>{
  res.json(row)
 })
 adminContent.post('/uploads',imageUpload,upload)
+adminContent.post('/uploads/resume',pdfUpload,uploadPdf)

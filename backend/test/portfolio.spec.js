@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import request from 'supertest'
 import bcrypt from 'bcryptjs'
 import { createApp } from '../src/app.js'
-import { Admin, models } from '../src/models.js'
-import { Settings, settingsId } from '../src/models/portfolio.js'
+import { Admin, inputs, models } from '../src/models.js'
+import { Settings, settingsId, settingsInput } from '../src/models/portfolio.js'
 import { v2 as cloudinary } from 'cloudinary'
 import { runMigration } from '../scripts/migrateFields.js'
+import { hasPdfMagicBytes } from '../src/controllers/uploads.js'
 
 function query(value) {
   const result = {
@@ -20,6 +21,26 @@ function query(value) {
 let app
 let admin
 let passwordHash
+
+describe('phase 1 content fields', () => {
+  it('accepts roadmap phase and all three UI project statuses', () => {
+    for (const status of ['planned', 'in-progress', 'completed']) {
+      expect(inputs.projects.safeParse({ title: 'Example', slug: 'example', phase: 'Phase 2', status }).success).toBe(true)
+    }
+    expect(inputs.projects.safeParse({ title: 'Example', slug: 'example', status: 'unknown' }).success).toBe(false)
+  })
+
+  it('accepts optional editable site copy fields', () => {
+    const parsed = settingsInput.parse({ footerName: 'Aswin Raj', chatbotGreeting: 'Hello', contactTitle: 'Get In Touch' })
+    expect(parsed).toEqual({ footerName: 'Aswin Raj', chatbotGreeting: 'Hello', contactTitle: 'Get In Touch' })
+    expect(settingsInput.safeParse({ unrecognizedCopy: 'value' }).success).toBe(false)
+  })
+
+  it('recognizes PDF magic bytes without trusting the client MIME type', () => {
+    expect(hasPdfMagicBytes(Buffer.from('%PDF-1.7 test'))).toBe(true)
+    expect(hasPdfMagicBytes(Buffer.from('not a PDF'))).toBe(false)
+  })
+})
 
 async function loggedInAgent() {
   const agent = request.agent(app)

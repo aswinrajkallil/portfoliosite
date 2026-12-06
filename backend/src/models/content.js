@@ -11,7 +11,7 @@ const flag = z.boolean().default(false)
 const optional = text.optional()
 const image=z.object({url:z.string().url().regex(/^https?:\/\//i),publicId:optional}).strict()
 export const definitions = {
-  projects: {title:required, slug:required.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), summary:optional, description:optional, techStack:list, category:optional, coverImage:image.optional(), gallery:z.array(z.union([image,z.string().url().regex(/^https?:\/\//i)])).max(100).default([]), githubUrl:url, liveUrl:url, featured:flag, status:optional, published:flag, order, startDate:date, completionDate:date},
+  projects: {title:required, slug:required.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), summary:optional, description:optional, techStack:list, category:optional, coverImage:image.optional(), gallery:z.array(z.union([image,z.string().url().regex(/^https?:\/\//i)])).max(100).default([]), githubUrl:url, liveUrl:url, featured:flag, phase:optional, status:optional, published:flag, order, startDate:date, completionDate:date},
   certificates: {title:required, issuer:required, description:optional, credentialId:optional, coverImage:image.optional(), verificationUrl:url, issueDate:date, expiryDate:date, skills:list, order, published:flag},
   profile: {name:required, title:optional, introduction:optional, about:optional, imageUrl:url, resumeUrl:url, email:z.string().email().optional(), socialLinks:z.array(z.string().url().regex(/^https?:\/\//i)).max(100).default([]), location:optional},
   skills: {name:required, category:optional, proficiency:optional, order},
@@ -20,7 +20,7 @@ export const definitions = {
   messages: {name:required, email:z.string().email(), message:required},
 }
 definitions.projects.coverImage=image.optional()
-definitions.projects.status=z.enum(['completed','in-progress']).optional()
+definitions.projects.status=z.enum(['planned','in-progress','completed']).optional()
 definitions.projects.published=z.boolean().default(true)
 definitions.skills.group=z.enum(['Frontend','Backend','Database','Tools'])
 definitions.skills.iconKey=required.optional()

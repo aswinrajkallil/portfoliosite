@@ -4,6 +4,8 @@ import {fail} from '../middleware/http.js'
 import {errorDetails,logger} from '../logger.js'
 const types=['image/jpeg','image/png','image/webp']
 export const imageUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0,parts:2},fileFilter(req,file,cb){if(types.includes(file.mimetype))cb(null,true);else cb(fail(415,'Use a JPEG, PNG or WebP image'))}}).single('image')
+export const pdfUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0,parts:2},fileFilter(req,file,cb){if(file.mimetype==='application/pdf')cb(null,true);else cb(fail(415,'Use a PDF document'))}}).single('file')
+export function hasPdfMagicBytes(buffer){return Buffer.isBuffer(buffer)&&buffer.subarray(0,5).toString('ascii')==='%PDF-'}
 export async function upload(req,res){
  const b=req.file?.buffer
  if(!b)throw fail(400,'Image is required')
@@ -14,6 +16,17 @@ export async function upload(req,res){
   const result=await new Promise((resolve,reject)=>cloudinary.uploader.upload_stream({resource_type:'image',allowed_formats:['jpg','jpeg','png','webp'],folder:'portfolio'},(err,result)=>err?reject(err):resolve(result)).end(b))
   res.status(201).json({url:result.secure_url,publicId:result.public_id})
  }catch(error){logger.error('Cloudinary upload failed',errorDetails(error));throw fail(502,'Image upload failed')}
+}
+
+export async function uploadPdf(req,res){
+ const b=req.file?.buffer
+ if(!b)throw fail(400,'PDF is required')
+ if(!hasPdfMagicBytes(b))throw fail(415,'Invalid PDF content')
+ cloudinary.config({cloud_name:process.env.CLOUDINARY_CLOUD_NAME,api_key:process.env.CLOUDINARY_API_KEY,api_secret:process.env.CLOUDINARY_API_SECRET})
+ try{
+  const result=await new Promise((resolve,reject)=>cloudinary.uploader.upload_stream({resource_type:'raw',folder:'portfolio',format:'pdf'},(err,result)=>err?reject(err):resolve(result)).end(b))
+  res.status(201).json({url:result.secure_url,publicId:result.public_id})
+ }catch(error){logger.error('Cloudinary PDF upload failed',errorDetails(error));throw fail(502,'PDF upload failed')}
 }
 
 export async function destroyCloudinaryImage(publicId){
