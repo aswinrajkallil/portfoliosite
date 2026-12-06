@@ -17,3 +17,7 @@ Added cookie-based admin login, section navigation, overview counts, health stat
 ## Phase 6 - Projects manager
 
 Added project editing, publication filters, ordering, image uploads, and confirmed deletion.
+
+## Phase 7 - Content editors
+
+Shared the Projects list and ordering logic across content sections. Added skill, experience, education, certificate, and single-record profile forms.
