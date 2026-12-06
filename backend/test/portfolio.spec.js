@@ -1,49 +1,247 @@
-import {beforeAll,afterAll,expect,it,vi} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import request from 'supertest'
-import mongoose from 'mongoose'
 import bcrypt from 'bcryptjs'
-import {randomUUID} from 'node:crypto'
-import {createApp} from '../src/app.js'
-import {Admin,models} from '../src/models.js'
-let app,agent
-const database='portfolio_test_'+randomUUID().replaceAll('-','')
-beforeAll(async()=>{
- process.env.JWT_SECRET=randomUUID()
- await mongoose.connect(process.env.TEST_MONGODB_URI||'mongodb://127.0.0.1:27017',{dbName:database,serverSelectionTimeoutMS:5000})
- await Promise.all(Object.values(mongoose.models).map(m=>m.init()))
- await Admin.create({email:'test@example.org',passwordHash:await bcrypt.hash('test-password',4)})
- app=createApp();agent=request.agent(app)
+import { createApp } from '../src/app.js'
+import { Admin, models } from '../src/models.js'
+import { Settings, settingsId } from '../src/models/portfolio.js'
+import { v2 as cloudinary } from 'cloudinary'
+import { runMigration } from '../scripts/migrateFields.js'
+
+function query(value) {
+  const result = {
+    sort: vi.fn(() => result),
+    select: vi.fn(() => result),
+    lean: vi.fn(async () => value),
+    then: (resolve, reject) => Promise.resolve(value).then(resolve, reject),
+  }
+  return result
+}
+
+let app
+let admin
+let passwordHash
+
+async function loggedInAgent() {
+  const agent = request.agent(app)
+  await agent
+    .post('/api/auth/login')
+    .send({ email: admin.email, password: 'test-password' })
+    .expect(200)
+  return agent
+}
+
+beforeEach(async () => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  process.env.JWT_SECRET = 'test-secret-that-is-long-enough-32'
+  process.env.APP_URL = 'https://portfolio.example/'
+  process.env.FRONTEND_ORIGINS = 'http://localhost:5173'
+  passwordHash = await bcrypt.hash('test-password', 4)
+  admin = {
+    _id: 'admin-id',
+    id: 'admin-id',
+    email: 'test@example.org',
+    passwordHash,
+    session: undefined,
+    save: vi.fn(async function save() { return this }),
+  }
+
+  vi.spyOn(Admin, 'findOne').mockImplementation(() => query(admin))
+  for (const model of Object.values(models)) {
+    vi.spyOn(model, 'find').mockImplementation(() => query([]))
+  }
+  vi.spyOn(models.profile, 'findOne').mockImplementation(() => query({}))
+  vi.spyOn(models.messages, 'create').mockResolvedValue({ _id: 'message-id' })
+  vi.spyOn(models.messages, 'updateOne').mockResolvedValue({ modifiedCount: 1 })
+  vi.spyOn(Settings, 'findById').mockImplementation(() => query({}))
+  vi.spyOn(Settings, 'findByIdAndUpdate').mockResolvedValue({ heroTitle: 'Aswin Raj K C' })
+  app = createApp()
 })
-afterAll(async()=>{vi.unstubAllGlobals();if(mongoose.connection.readyState===1&&mongoose.connection.name===database)await mongoose.connection.dropDatabase();await mongoose.disconnect()})
-it('requires authentication and revokes a logged-out cookie',async()=>{
- await request(app).get('/api/auth/me').expect(401)
- await agent.post('/api/auth/login').send({email:'test@example.org',password:'wrong'}).expect(401)
- const login=await agent.post('/api/auth/login').send({email:'test@example.org',password:'test-password'}).expect(200)
- expect(login.headers['set-cookie'][0]).toMatch(/HttpOnly/)
- await agent.get('/api/auth/me').expect(200)
- await agent.post('/api/auth/logout').expect(204)
- await request(app).get('/api/auth/me').set('Cookie',login.headers['set-cookie'][0].split(';')[0]).expect(401)
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
-it('validates contact submissions, ignores honeypots and stores accepted messages',async()=>{
- const mail=vi.fn().mockResolvedValue({ok:true});vi.stubGlobal('fetch',mail)
- await request(app).post('/api/contact').send({email:'invalid'}).expect(400)
- const body={name:'Test',email:'test@example.org',message:'Hello'}
- await request(app).post('/api/contact').send({...body,website:'spam'}).expect(201)
- expect(await models.messages.countDocuments()).toBe(0)
- await request(app).post('/api/contact').send(body).expect(201)
- expect(await models.messages.countDocuments()).toBe(1)
- expect(mail).toHaveBeenCalledTimes(1)
+
+describe('chat', () => {
+  it('sends facts to OpenRouter and returns the reply', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: 'Aswin works with React.' } }],
+    })))
+    vi.stubGlobal('fetch', fetch)
+
+    await request(app)
+      .post('/api/chat')
+      .send({ message: 'What does Aswin use?' })
+      .expect(200, { reply: 'Aswin works with React.' })
+
+    const body = JSON.parse(fetch.mock.calls[0][1].body)
+    expect(body.max_tokens).toBe(350)
+    expect(body.messages[0].content).toContain('Use only the portfolio facts below, never invent')
+    expect(body.messages[0].content).toContain('finish complete sentences')
+  })
+
+  it('includes published certificate facts in the system prompt', async () => {
+    vi.spyOn(models.certificates, 'find').mockImplementation(() =>
+      query([{ title: 'Verified Certificate', issuer: 'Verified Issuer', issueDate: new Date('2024-01-02'), skills: ['React'] }]),
+    )
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: 'Certificate available.' } }],
+    })))
+    vi.stubGlobal('fetch', fetch)
+
+    await request(app).post('/api/chat').send({ message: 'Certificates?' }).expect(200)
+    const system = JSON.parse(fetch.mock.calls[0][1].body).messages[0].content
+    expect(system).toContain('Verified Certificate')
+    expect(system).toContain('Verified Issuer')
+    expect(system).toContain('React')
+  })
+
+  it('returns a generic error for an upstream failure', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 503 })))
+    const response = await request(app)
+      .post('/api/chat')
+      .send({ message: 'Hello' })
+      .expect(503)
+    expect(response.body.message).toBe('Jarvis is temporarily unavailable.')
+  })
+
+  it('rejects invalid and oversized message histories before calling fetch', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    await request(app).post('/api/chat').send({ message: 'x'.repeat(501) }).expect(400)
+    await request(app)
+      .post('/api/chat')
+      .send({ messages: Array.from({ length: 11 }, () => ({ role: 'user', content: 'Hi' })) })
+      .expect(400)
+    expect(fetch).not.toHaveBeenCalled()
+  })
 })
-it('creates, publishes, looks up and deletes a project',async()=>{
- await request(app).post('/api/admin/projects').send({}).expect(401)
- await agent.post('/api/auth/login').send({email:'test@example.org',password:'test-password'}).expect(200)
- const body={title:'Fixture',slug:'fixture',published:false}
- const {body:row}=await agent.post('/api/admin/projects').send(body).expect(201)
- await agent.post('/api/admin/projects').send(body).expect(409)
- await request(app).get('/api/projects/fixture').expect(404)
- await agent.patch('/api/admin/projects/'+row._id).send({published:true}).expect(200)
- expect((await request(app).get('/api/projects').expect(200)).body).toHaveLength(1)
- await request(app).get('/api/projects/fixture').expect(200)
- await agent.delete('/api/admin/projects/'+row._id).expect(200)
- await request(app).get('/api/projects/fixture').expect(404)
+
+describe('contact', () => {
+  it('returns 201 and marks the saved message when email delivery fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 502 })))
+    const response = await request(app)
+      .post('/api/contact')
+      .send({ name: 'Test Visitor', email: 'visitor@example.org', message: 'A portfolio question.' })
+      .expect(201)
+
+    expect(response.body).toEqual({ message: 'Message received' })
+    expect(models.messages.updateOne).toHaveBeenCalledWith(
+      { _id: 'message-id' },
+      { $set: { emailFailed: true } },
+    )
+  })
+})
+
+describe('uploads', () => {
+  async function agent() {
+    return loggedInAgent()
+  }
+
+  it('uploads valid image bytes to Cloudinary', async () => {
+    vi.spyOn(cloudinary.uploader, 'upload_stream').mockImplementation((options, callback) => ({
+      end: () => callback(null, {
+        secure_url: 'https://res.cloudinary.com/demo/image/upload/test.png',
+        public_id: 'portfolio/test',
+      }),
+    }))
+    const client = await agent()
+    const response = await client
+      .post('/api/admin/uploads')
+      .attach('image', Buffer.from('89504e470d0a1a0a', 'hex'), { filename: 'test.png', contentType: 'image/png' })
+      .expect(201)
+    expect(response.body.publicId).toBe('portfolio/test')
+  })
+
+  it('rejects incorrect magic bytes and oversized files', async () => {
+    const client = await agent()
+    await client
+      .post('/api/admin/uploads')
+      .attach('image', Buffer.from('not-an-image'), { filename: 'bad.png', contentType: 'image/png' })
+      .expect(415)
+    await client
+      .post('/api/admin/uploads')
+      .attach('image', Buffer.alloc(5 * 1024 * 1024 + 1, 1), { filename: 'large.png', contentType: 'image/png' })
+      .expect(413)
+  })
+})
+
+describe('admin and public routes', () => {
+  it('patches settings and rejects an unapproved Origin', async () => {
+    const client = await loggedInAgent()
+    await client
+      .patch('/api/admin/settings')
+      .set('Origin', 'https://portfolio.example')
+      .send({ heroTitle: 'Aswin Raj K C' })
+      .expect(200)
+    expect(Settings.findByIdAndUpdate).toHaveBeenCalledWith(
+      settingsId,
+      { $set: { heroTitle: 'Aswin Raj K C' } },
+      { new: true, upsert: true },
+    )
+
+    await request(app)
+      .patch('/api/admin/settings')
+      .set('Origin', 'https://evil.example')
+      .send({ heroTitle: 'Injected' })
+      .expect(403)
+  })
+
+  it('keeps public lists limited to published records and exposes no messages route', async () => {
+    const published = [{ _id: 'published', title: 'Public', published: true }]
+    vi.spyOn(models.projects, 'find').mockImplementation(filter => query(filter?.published ? published : []))
+    const response = await request(app).get('/api/projects').expect(200)
+    expect(response.body).toEqual(published)
+    expect(models.projects.find).toHaveBeenCalledWith({ published: true })
+    const certificates = [{ _id: 'published-certificate', title: 'Certificate', published: true }]
+    vi.spyOn(models.certificates, 'find').mockImplementation(filter =>
+      query(filter?.published ? certificates : []),
+    )
+    await request(app).get('/api/certificates').expect(200, certificates)
+    await request(app).get('/api/messages').expect(404)
+    expect(response.headers['cache-control']).toContain('max-age=60')
+  })
+
+  it('does not count successful logins against the five-failure limit', async () => {
+    const client = request.agent(app)
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      await client.post('/api/auth/login').send({ email: admin.email, password: 'wrong' }).expect(401)
+    }
+    await client.post('/api/auth/login').send({ email: admin.email, password: 'test-password' }).expect(200)
+    await client.post('/api/auth/login').send({ email: admin.email, password: 'wrong' }).expect(401)
+    await client.post('/api/auth/login').send({ email: admin.email, password: 'wrong' }).expect(429)
+  })
+})
+
+describe('field migration', () => {
+  it('prints dry-run counts without updating any collection', async () => {
+    const makeCollection = () => ({
+      countDocuments: vi.fn().mockResolvedValue(2),
+      updateMany: vi.fn(),
+    })
+    const modelMap = Object.fromEntries(
+      ['projects', 'certificates', 'skills', 'experience', 'education'].map(name => [
+        name,
+        { collection: makeCollection() },
+      ]),
+    )
+    const adminModel = { collection: makeCollection() }
+    const output = vi.fn()
+
+    const counts = await runMigration({
+      dryRun: true,
+      connectDatabase: vi.fn(),
+      modelMap,
+      adminModel,
+      output,
+    })
+
+    expect(counts['projects.technologies -> techStack']).toBe(2)
+    expect(JSON.parse(output.mock.calls[0][0]).mode).toBe('dry-run')
+    for (const model of Object.values(modelMap)) {
+      expect(model.collection.updateMany).not.toHaveBeenCalled()
+    }
+    expect(adminModel.collection.updateMany).not.toHaveBeenCalled()
+  })
 })

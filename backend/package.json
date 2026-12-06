@@ -1,6 +1,11 @@
 {
-  "name": "backend",
+  "name": "personal-portfolio-backend",
+  "description": "REST API for Aswin Raj's personal portfolio",
+  "private": true,
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -9,14 +14,13 @@
     "dev": "nodemon server.js",
     "create-admin": "node scripts/createAdmin.js",
     "lint": "eslint .",
-    "seed": "node src/seed/index.js"
+    "seed": "node src/seed/index.js",
+    "migrate": "node scripts/migrateFields.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
-    "axios": "^1.18.0",
     "bcryptjs": "^3.0.0",
     "cloudinary": "^2.7.0",
     "cors": "^2.8.6",
@@ -28,6 +32,11 @@
     "mongoose": "^8.0.0",
     "multer": "^2.1.1",
     "zod": "^3.24.0"
+  },
+  "overrides": {
+    "body-parser": "2.4.0",
+    "ip-address": "10.7.6",
+    "proxy-addr": "2.0.8"
   },
   "devDependencies": {
     "eslint": "^9.39.1",

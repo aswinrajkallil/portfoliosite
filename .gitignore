@@ -12,6 +12,7 @@ frontend/.env
 # Build files
 dist/
 build/
+*.zip
 frontend/dist/
 backend/dist/
 

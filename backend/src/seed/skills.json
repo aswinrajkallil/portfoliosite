@@ -1,0 +1,9 @@
+[
+  { "name": "HTML", "order": 0 },
+  { "name": "CSS", "order": 1 },
+  { "name": "JavaScript", "order": 2 },
+  { "name": "React", "order": 3 },
+  { "name": "Node.js", "order": 4 },
+  { "name": "Express.js", "order": 5 },
+  { "name": "MongoDB", "order": 6 }
+]

@@ -1,6 +1,7 @@
 import multer from 'multer'
 import {v2 as cloudinary} from 'cloudinary'
 import {fail} from '../middleware/http.js'
+import {errorDetails,logger} from '../logger.js'
 const types=['image/jpeg','image/png','image/webp']
 export const imageUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0,parts:2},fileFilter(req,file,cb){if(types.includes(file.mimetype))cb(null,true);else cb(fail(415,'Use a JPEG, PNG or WebP image'))}}).single('image')
 export async function upload(req,res){
@@ -12,5 +13,16 @@ export async function upload(req,res){
  try{
   const result=await new Promise((resolve,reject)=>cloudinary.uploader.upload_stream({resource_type:'image',allowed_formats:['jpg','jpeg','png','webp'],folder:'portfolio'},(err,result)=>err?reject(err):resolve(result)).end(b))
   res.status(201).json({url:result.secure_url,publicId:result.public_id})
- }catch{throw fail(502,'Image upload failed')}
+ }catch(error){logger.error('Cloudinary upload failed',errorDetails(error));throw fail(502,'Image upload failed')}
+}
+
+export async function destroyCloudinaryImage(publicId){
+ if(!publicId)return
+ try{
+  cloudinary.config({cloud_name:process.env.CLOUDINARY_CLOUD_NAME,api_key:process.env.CLOUDINARY_API_KEY,api_secret:process.env.CLOUDINARY_API_SECRET})
+  const result=await cloudinary.uploader.destroy(publicId)
+  if(result?.result==='error')logger.error('Cloudinary image cleanup failed',{message:'Cloudinary rejected the destroy request',publicId})
+ }catch(error){
+  logger.error('Cloudinary image cleanup failed',{...errorDetails(error),publicId})
+ }
 }

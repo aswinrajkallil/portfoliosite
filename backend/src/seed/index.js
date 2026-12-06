@@ -4,9 +4,11 @@ import bcrypt from 'bcryptjs'
 import {z} from 'zod'
 import {connect} from '../database.js'
 import {Admin,inputs,models} from '../models.js'
-// TODO(owner): supply verified descriptions and links for Katha, WoofTale and Clinic.
+import {Settings,settingsId,settingsInput} from '../models/portfolio.js'
+// TODO(owner): review Katha, WoofTale, and Clinic before publishing them.
 try{
- const projects=JSON.parse(await readFile(new URL('./projects.json',import.meta.url),'utf8')).map(p=>inputs.projects.parse(p))
+ const readSeed=async name=>JSON.parse(await readFile(new URL(`./${name}.json`,import.meta.url),'utf8'))
+ const projects=(await readSeed('projects')).map(p=>inputs.projects.parse(p))
  await connect()
  if(!await Admin.exists({})){
   const email=z.string().trim().email().toLowerCase().parse(process.env.ADMIN_EMAIL)
@@ -14,6 +16,21 @@ try{
   await Admin.updateOne({email},{$setOnInsert:{passwordHash:await bcrypt.hash(password,12)}},{upsert:true})
  }
  for(const project of projects)await models.projects.updateOne({slug:project.slug},{$setOnInsert:project},{upsert:true})
+ for(const [collection,filter] of [
+  ['skills',row=>({name:row.name})],
+  ['experience',row=>({company:row.company,role:row.role})],
+  ['education',row=>({institution:row.institution,course:row.course})],
+  ['certificates',row=>({title:row.title,issuer:row.issuer})],
+ ]){
+  for(const entry of await readSeed(collection)){
+   const record=inputs[collection].parse(entry)
+   await models[collection].updateOne(filter(record),{$setOnInsert:record},{upsert:true})
+  }
+ }
+ const profile=inputs.profile.parse(await readSeed('profile'))
+ await models.profile.updateOne({_id:'000000000000000000000003'},{$setOnInsert:profile},{upsert:true})
+ const settings=settingsInput.parse(await readSeed('settings'))
+ await Settings.updateOne({_id:settingsId},{$setOnInsert:settings},{upsert:true})
  console.log('Seed complete.')
 }catch{console.error('Seed failed. Check database access and admin environment variables.');process.exitCode=1}
 finally{await mongoose.disconnect()}

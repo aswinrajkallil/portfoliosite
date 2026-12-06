@@ -9,9 +9,9 @@ import {fail,validate} from '../middleware/http.js'
 import {limit} from '../utils/limit.js'
 export function authRoutes({secret,cookie}){
  const router=Router()
- router.post('/login',limit(5,900000),validate(z.object({email:z.string().trim().email().toLowerCase(),password:z.string().min(1).max(72)}).strict()),async(req,res)=>{
-  const admin=await Admin.findOne({email:req.body.email}).select('+hash +passwordHash')
-  if(!admin||!await bcrypt.compare(req.body.password,admin.passwordHash||admin.hash))throw fail(401,'Invalid credentials')
+ router.post('/login',limit(5,900000,{skipSuccessfulRequests:true}),validate(z.object({email:z.string().trim().email().toLowerCase(),password:z.string().min(1).max(72)}).strict()),async(req,res)=>{
+  const admin=await Admin.findOne({email:req.body.email}).select('+passwordHash')
+  if(!admin||!await bcrypt.compare(req.body.password,admin.passwordHash))throw fail(401,'Invalid credentials')
   admin.session=randomUUID()
   await admin.save()
   const token=jwt.sign({sid:admin.session},secret,{algorithm:'HS256',subject:admin.id,expiresIn:'8h'})

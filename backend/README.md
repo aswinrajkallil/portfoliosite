@@ -1,46 +1,96 @@
-# Portfolio backend and admin
+# Portfolio backend
 
-Use Node 22 and run the following commands inside backend/. Copy .env.example to .env, set the values below, then run:
+Express 5 REST API for the portfolio and its admin panel. It requires Node.js 22 or newer, MongoDB, and the environment values described below.
 
-    npm install
-    npm run seed
-    npm start
+## Local setup
 
-Open http://localhost:5000/admin/ to manage records. The admin interface is served by Express. Use the record editor for structured fields, the inbox to mark messages read, and the upload form to obtain a Cloudinary URL and publicId for coverImage or gallery. Public React pages continue to use their existing content and EmailJS integration.
+From `backend/`:
 
-## Configuration
+```sh
+cp .env.example .env
+npm ci
+npm run migrate -- --dry-run
+npm run migrate
+npm run seed
+npm start
+```
 
-Use a MongoDB database user with read/write access to the portfolio database. In Atlas allow the backend outbound IPs. Set JWT_SECRET to a random secret of at least 32 characters. For example, generate one with node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))". Use ADMIN_EMAIL and ADMIN_PASSWORD for initial seeding. The seed creates an account only if none exists. It inserts the seven supplied projects by slug and preserves existing records. Remove the bootstrap password from the service environment afterwards. Katha, WoofTale and Clinic await owner-supplied information.
+Open `http://localhost:5000/admin/`. The seed uses `$setOnInsert`; running it again does not overwrite existing projects, content, profile, settings, or admin credentials. Initial admin creation uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` only when there is no admin record.
 
-APP_URL is the public backend origin. FRONTEND_ORIGINS is a comma-separated list of exact browser origins. Production uses HTTPS cookies. The same-origin dashboard works with COOKIE_SAME_SITE=lax. Supply valid OpenRouter and Cloudinary credentials. For Resend, set CONTACT_FROM to an authorized sender and CONTACT_TO to the owner's inbox. A failed notification returns 502 after the message is saved. Check the inbox before resubmitting.
+Run the migration before deploying code that reads the canonical field names. The migration reports counts in dry-run mode and keeps old fields in MongoDB after copying their values. Dates are stored as BSON dates and returned as ISO 8601 strings.
 
-## Endpoints
+## Environment
+
+Copy `.env.example` to `.env`. Set `MONGODB_URI`, `JWT_SECRET` (at least 32 characters), `FRONTEND_ORIGINS`, `APP_URL`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Use a MongoDB user limited to the portfolio database. The test suite uses its in-memory MongoDB by default; `TEST_MONGODB_URI` is an optional override.
+
+Production also requires `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Startup errors list missing variable names without printing their values. `APP_URL` is compared as an origin, so a trailing slash is accepted. Production cookies require HTTPS. `COOKIE_SAME_SITE` accepts `strict`, `lax`, or `none` (`none` is allowed only in production).
+
+The server trusts one reverse proxy hop. The proxy must replace forwarded client addresses, and direct access to the app should be restricted. Rate limits and the five-minute chatbot cache are per process.
+
+## Public endpoints
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | /api/health | Process liveness without a database query |
-| GET | /health | Database connection readiness |
-| GET | /api/projects, /api/projects/:slug | Published project list and detail |
-| GET | /api/skills, /api/experience, /api/education, /api/settings | Public portfolio content |
-| POST | /api/contact | Submit name, email, message, and optional empty website honeypot. Five per IP per hour |
-| POST | /api/chat | Send up to ten user/assistant messages of up to 500 characters each. Legacy single-message requests also work. Returns reply |
-| POST | /api/auth/login, /api/auth/logout | Start or end a cookie session. Login permits five attempts per IP per fifteen minutes |
-| GET | /api/auth/me | Current admin email |
-| GET, POST | /api/admin/{projects,skills,experience,education} | List or create records |
-| GET, PATCH, PUT, DELETE | /api/admin/{collection}/:id | Inspect, update or delete a record |
-| GET | /api/admin/messages | Review submissions |
-| PATCH, DELETE | /api/admin/messages/:id/read, /api/admin/messages/:id | Mark read or delete respectively |
-| PATCH | /api/admin/settings | Update singleton settings |
-| POST | /api/admin/uploads | Multipart field image, JPEG/PNG/WebP, up to 5 MiB |
+| GET | `/` | Returns `{ "status": "online" }` |
+| GET | `/api/health` | Process liveness |
+| GET | `/health` | MongoDB readiness |
+| GET | `/api/projects` | Published projects, ordered by `order` |
+| GET | `/api/projects/:slug` | Published project detail |
+| GET | `/api/certificates` | Published certificates |
+| GET | `/api/certificates/:key` | Published certificate by MongoDB ID |
+| GET | `/api/skills`, `/api/experience`, `/api/education` | Portfolio records |
+| GET | `/api/profile` | Most recently updated profile record, or `{}` |
+| GET | `/api/settings` | Singleton site settings, or `{}` |
+| POST | `/api/chat` | Jarvis chat; accepts up to 10 messages of 500 characters each, or the legacy single `message` field |
+| POST | `/api/contact` | Saves a contact message and sends an email notification |
 
-Admin requests use the session cookie. Use credentials: include for cross-origin browser clients. The dashboard handles signing in and out. API failures include message and optionally errors. Chat errors also include reply.
+Successful public GET responses use `Cache-Control: public, max-age=60, stale-while-revalidate=300`. Public projects and certificates exclude unpublished records. Contact submissions are limited to five per IP per hour; chat is limited to 50 per IP per 15 minutes. The JSON request body limit is 128 KiB.
 
-## Verification
+Contact returns `201` once the message is saved, even if Resend fails. The saved inbox record then has `emailFailed: true`; check the inbox before asking the sender to try again.
 
-Run npm run lint and npm test. Tests use Vitest, Supertest and a dedicated temporary MongoDB database. Set TEST_MONGODB_URI to a MongoDB deployment where the test user can create and drop databases. Resend delivery is mocked. Verify Cloudinary upload, live email delivery and OpenRouter credentials separately in staging.
+## Admin endpoints
 
-## Render
+The admin panel uses an `httpOnly` session cookie backed by an HS256 JWT and a server-side session value that supports revocation. Login permits five failed attempts per IP per 15 minutes; successful requests do not use the attempt budget. Admin and auth API responses use `Cache-Control: no-store`. Write requests with an `Origin` header must match `FRONTEND_ORIGINS` or the normalized `APP_URL` origin.
 
-Create a Node web service from this repository with backend as its root directory. Use npm install for the first build until the updated package-lock.json has been generated and committed, then use npm ci. Set npm start as the start command and /health as the readiness path. Set NODE_ENV=production, APP_URL to the backend HTTPS origin and the remaining production values from .env.example. Run npm run seed once against the target database. No frontend build is required for /admin/.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/auth/login`, `/api/auth/logout` | Start or revoke a session |
+| GET | `/api/auth/me` | Current admin identity |
+| GET, POST | `/api/admin/{projects,certificates,skills,experience,education,profile,messages}` | List or create records |
+| GET, PATCH, PUT, DELETE | `/api/admin/{collection}/:id` | Read, partially update, fully replace, or delete a record |
+| PATCH | `/api/admin/messages/:id/read` | Mark an inbox message read |
+| GET | `/api/admin/settings` | Read settings |
+| PATCH | `/api/admin/settings` | Partially update singleton settings |
+| POST | `/api/admin/uploads` | Upload one JPEG, PNG, or WebP image (5 MiB maximum) |
 
-The server trusts one reverse proxy hop. Deploy behind a proxy that overwrites forwarded client addresses and restrict direct access to the origin. Rate limits and the five-minute chatbot cache are per process. For multiple instances use a shared rate-limit store. SIGTERM and SIGINT stop new connections and close MongoDB after in-flight HTTP requests drain. Configure an uptime monitor against GET /api/health using an interval supported by the hosting and monitoring plans.
+`PUT` validates a complete record; use `PATCH` for partial updates. Project records use `techStack`, `summary`, `coverImage`, `status`, and `order`. `coverImage` is an object with `url` and an optional Cloudinary `publicId`. Legacy fields are copied by the migration and are no longer written.
+
+Deleting a project or certificate, or replacing/removing one of its Cloudinary images, attempts to delete the old asset. Cleanup errors are logged and do not undo a database deletion.
+
+Uploads are checked against image magic bytes before being sent to Cloudinary. Chat, contact, upload, and server errors are returned with generic client messages; server logs contain request method, path, status, duration, and sanitized error details, never request bodies, cookies, tokens, or API keys.
+
+## Seed and migration
+
+Seed files are in `src/seed/`. Seeded project records include the seven existing records and the unpublished Katha, WoofTale, and Clinic stubs. Those three are intentionally unpublished and contain no descriptions. Add verified content through the admin panel after review.
+
+```sh
+npm run migrate -- --dry-run
+npm run migrate
+npm run seed
+```
+
+The migration copies legacy project pairs to `techStack`, `summary`, `coverImage`, `status`, and `order`, copies certificate image/order fields and content ordering fields, converts date strings to BSON dates, and copies `Admin.hash` to `passwordHash` when the canonical value is empty. It leaves source fields intact. Do not run a production migration until the dry-run counts have been reviewed and a database backup exists.
+
+## Tests and checks
+
+```sh
+npm run lint
+npm test
+npm audit --omit=dev
+```
+
+Tests use `mongodb-memory-server`; set `TEST_MONGODB_URI` to use a separate MongoDB service instead. Email and Cloudinary calls are mocked in tests. Verify real delivery and OpenRouter/Cloudinary credentials in staging.
+
+## Deployment
+
+For Render or another Node host, set `backend/` as the service root, use `npm ci` for installation, `npm start` to run, and `/health` as the readiness path. Set `NODE_ENV=production`, `APP_URL` to the backend HTTPS origin, and the production environment values listed above. Run the migration and seed once against the target database. Graceful SIGINT/SIGTERM shutdown closes the HTTP server and MongoDB connection after requests drain.

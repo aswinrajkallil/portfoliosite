@@ -53,5 +53,27 @@
     "githubUrl": "https://github.com/aswinrajkallil/portfoliosite",
     "order": 6,
     "published": true
+  },
+  {
+    "title": "Katha",
+    "slug": "katha",
+    "githubUrl": "https://github.com/aswinrajkallil/katha",
+    "liveUrl": "https://katha.aswinraj.dev",
+    "order": 7,
+    "published": false
+  },
+  {
+    "title": "WoofTale",
+    "slug": "wooftale",
+    "githubUrl": "https://github.com/aswinrajkallil/WoofTale",
+    "order": 8,
+    "published": false
+  },
+  {
+    "title": "Clinic",
+    "slug": "clinic",
+    "githubUrl": "https://github.com/aswinrajkallil/clinic",
+    "order": 9,
+    "published": false
   }
 ]
