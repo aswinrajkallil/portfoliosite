@@ -7,6 +7,7 @@ import { Settings, settingsId, settingsInput } from '../src/models/portfolio.js'
 import { v2 as cloudinary } from 'cloudinary'
 import { runMigration } from '../scripts/migrateFields.js'
 import { hasPdfMagicBytes } from '../src/controllers/uploads.js'
+import { invalidate } from '../src/controllers/chat.js'
 
 function query(value) {
   const result = {
@@ -52,6 +53,7 @@ async function loggedInAgent() {
 }
 
 beforeEach(async () => {
+  invalidate()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   process.env.JWT_SECRET = 'test-secret-that-is-long-enough-32'
