@@ -21,3 +21,7 @@ Added project editing, publication filters, ordering, image uploads, and confirm
 ## Phase 7 - Content editors
 
 Shared the Projects list and ordering logic across content sections. Added skill, experience, education, certificate, and single-record profile forms.
+
+## Phase 8 - Settings and messages
+
+Added grouped settings with partial saves, media uploads, and an inbox with unread counts, replies, and confirmed deletion.

@@ -4,6 +4,8 @@ import {list,handleError} from './lib/adminApi.js'
 import {canLeave,clearDrafts} from './components/hooks.js'
 import {Badge,Button,PageHeader,EmptyState,Skeleton,Toast} from './components/UI.jsx'
 import ContentManager from './ContentManager.jsx'
+import Settings from './Settings.jsx'
+import Messages from './Messages.jsx'
 import Login from './Login.jsx'
 import './admin.css'
 
@@ -14,6 +16,7 @@ const url=s=>s==='overview'?'/aswin':'/aswin/'+s
 function Shell({email,logout,notify}){
   const [path,setPath]=useState(location.pathname),[drawer,setDrawer]=useState(false)
   const [cards,setCards]=useState({}),[health,setHealth]=useState('checking')
+  const onCounts=useCallback((count,unread)=>setCards(prev=>({...prev,messages:{count,unread}})),[])
   const current=sections.find(s=>url(s)===path.replace(/\/$/,''))
   const index=useRef(history.state?.adminIndex ?? 0)
   useEffect(()=>{
@@ -45,7 +48,7 @@ function Shell({email,logout,notify}){
         if(section==='projects')card.published=rows.filter(r=>r.published).length
         if(section==='messages')card.unread=rows.filter(r=>!r.read).length
       }catch{card={error:true}}
-      if(active)setCards(prev=>({...prev,[section]:card}))
+      if(active)setCards(prev=>section==='messages' && prev.messages ? prev : {...prev,[section]:card})
     })
     get('/health').then(r=>{if(active)setHealth(r.status)}).catch(e=>{if(active)setHealth(e.status===503?'unavailable':'unreachable')})
     return ()=>{active=false}
@@ -58,7 +61,7 @@ function Shell({email,logout,notify}){
     {current==='overview'?<><p>Server health <Badge>{health}</Badge></p><div className="cards">{collections.map(s=>{
       const card=cards[s]
       return <section className="panel" key={s}><h2>{link(s,label(s))}</h2>{!card?<Skeleton/>:card.error?<p>Could not load {s}.</p>:<><strong>{card.count}</strong>{s==='messages' && <p>{link(s,card.unread+' unread')}</p>}{s==='projects' && <p>{card.published} published · {card.count-card.published} drafts</p>}</>}</section>
-    })}</div><p>Changes on the live site can take about a minute to appear because public data is cached.</p></>:collections.includes(current) && current!=='messages'?<ContentManager key={current} section={current} notify={notify}/>:<EmptyState>{current?'Coming in the next phase':link('overview','Back to Overview')}</EmptyState>}</main></div></>
+    })}</div><p>Changes on the live site can take about a minute to appear because public data is cached.</p></>:current==='settings'?<Settings notify={notify}/>:current==='messages'?<Messages notify={notify} onCounts={onCounts}/>:collections.includes(current)?<ContentManager key={current} section={current} notify={notify}/>:<EmptyState>{current?'Coming in the next phase':link('overview','Back to Overview')}</EmptyState>}</main></div></>
 }
 export default function AdminApp(){
   const [email,setEmail]=useState(undefined),[error,setError]=useState(''),[notice,setNotice]=useState(null)
@@ -74,4 +77,5 @@ export default function AdminApp(){
   },[notify])
   return <div className="admin-shell">{email===undefined?<main><Skeleton/></main>:email?<Shell email={email} logout={()=>setEmail(null)} notify={notify}/>:<Login initialError={error} signedIn={signedIn}/>}<Toast notice={notice} dismiss={dismiss}/></div>
 }
+
 

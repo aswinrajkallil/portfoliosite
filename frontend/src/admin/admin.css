@@ -43,3 +43,16 @@
 .admin-shell .image-picker{padding:.75rem;border:1px dashed var(--border);margin:.5rem 0}
 .admin-shell .image-picker input{max-width:100%}
 @media(max-width:800px){.admin-shell .project-list thead{position:absolute;clip-path:inset(50%)}.admin-shell .project-list tr{display:block;background:var(--card-bg);margin:.75rem 0;padding:.75rem}.admin-shell .project-list td{display:inline-block;border:0}.admin-shell .project-list td:first-child{display:block;font-weight:bold}}
+.admin-shell .settings-fields{border:0;min-width:0}
+.admin-shell .settings-fields details{margin-bottom:.75rem}
+.admin-shell .settings-fields summary{cursor:pointer;font-weight:600}
+.admin-shell .settings-fields details[open] summary{margin-bottom:1rem}
+.admin-shell .settings-save{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.admin-shell .inbox{display:grid;grid-template-columns:minmax(10rem,1fr) minmax(0,2fr);gap:1rem;margin-top:1rem}
+.admin-shell .inbox-list button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}
+.admin-shell .inbox-list small{display:block;color:var(--text-secondary)}
+.admin-shell .inbox-list .unread{font-weight:bold}
+.admin-shell .inbox-list [aria-current=true]{border-color:var(--accent)}
+.admin-shell .inbox-detail{overflow-wrap:anywhere;align-self:start}
+.admin-shell .message-body{white-space:pre-wrap;margin:1rem 0}
+@media(max-width:700px){.admin-shell .inbox{display:block}.admin-shell .detail-open .inbox-list{display:none}.admin-shell .settings-fields input{max-width:100%}}
