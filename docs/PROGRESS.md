@@ -25,3 +25,12 @@ Shared the Projects list and ordering logic across content sections. Added skill
 ## Phase 8 - Settings and messages
 
 Added grouped settings with partial saves, media uploads, and an inbox with unread counts, replies, and confirmed deletion.
+
+## Phase 9 - Final review
+
+Reviewed frontend imports and storage, improved keyboard focus and admin controls, and documented setup and deployment in ADMIN.md.
+
+## Phase 10 — Jarvis configuration
+
+The Chatbot section at `/aswin/chatbot` controls widget copy, suggested questions, knowledge sources, behaviour and provider parameters. Draft tests use the same prompt builder as live chat. The public site receives only widget fields and contacts OpenRouter only when someone sends a message. Existing settings greetings remain the fallback until a chatbot greeting is saved.
+

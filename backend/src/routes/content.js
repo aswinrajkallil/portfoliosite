@@ -2,7 +2,8 @@ import {Router} from 'express'
 import {models,inputs} from '../models.js'
 import {Settings,settingsId,settingsInput} from '../models/portfolio.js'
 import {validate,fail} from '../middleware/http.js'
-import {invalidate} from '../controllers/chat.js'
+import {ChatConfig,chatConfigId,chatConfigPatch,defaults,publicChatInput,resolveConfig} from '../models/chatConfig.js'
+import {invalidate,testChat,testChatInput} from '../controllers/chat.js'
 import {destroyCloudinaryImage,imageUpload,pdfUpload,upload,uploadPdf} from '../controllers/uploads.js'
 export const publicContent=Router(), adminContent=Router()
 publicContent.use((req,res,next)=>{
@@ -10,16 +11,17 @@ publicContent.use((req,res,next)=>{
  next()
 })
 publicContent.get('/site',async(req,res)=>{
- const [settings,projects,skills,experience,education,certificates,profile]=await Promise.all([
+ const [settings,projects,skills,experience,education,certificates,profile,chatRow]=await Promise.all([
   Settings.findById(settingsId).lean(),
   models.projects.find({published:true}).sort({order:1,_id:1}).lean(),
   models.skills.find().sort({order:1,_id:1}).lean(),
   models.experience.find().sort({order:1,_id:1}).lean(),
   models.education.find().sort({order:1,_id:1}).lean(),
   models.certificates.find({published:true}).sort({order:1,_id:1}).lean(),
-  models.profile.findOne().sort({updatedAt:-1}).lean()
+  models.profile.findOne().sort({updatedAt:-1}).lean(),
+  ChatConfig.findById(chatConfigId).lean()
  ])
- res.json({settings:settings||{},projects,skills,experience,education,certificates,profile:profile||{}})
+ res.json({chatConfig:publicChatInput.parse(resolveConfig(chatRow,settings?.chatbotGreeting)),settings:settings||{},projects,skills,experience,education,certificates,profile:profile||{}})
 })
 async function result(res,query){
  const row=await query
@@ -79,3 +81,32 @@ adminContent.patch('/settings',validate(settingsInput),async(req,res)=>{
 })
 adminContent.post('/uploads',imageUpload,upload)
 adminContent.post('/uploads/resume',pdfUpload,uploadPdf)
+
+async function adminConfig(row) {
+  const settings = row?.greeting ? null : await Settings.findById(settingsId).lean()
+  return resolveConfig(row, settings?.chatbotGreeting)
+}
+adminContent.get('/chat-config', async (req,res) => {
+  res.json(await adminConfig(await ChatConfig.findById(chatConfigId).lean()))
+})
+adminContent.use('/chat-config', (req,res,next) => {
+  if (req.method !== 'GET' && !req.get('origin')) throw fail(403,'Origin required')
+  next()
+})
+adminContent.patch('/chat-config', validate(chatConfigPatch), async (req,res) => {
+  const changes = {}
+  for (const [key,value] of Object.entries(req.body)) {
+    if (key === 'knowledge' || key === 'behaviour') {
+      for (const [field,entry] of Object.entries(value)) changes[key+'.'+field] = entry
+    } else changes[key] = value
+  }
+  const row = await ChatConfig.findByIdAndUpdate(chatConfigId, {$set:changes}, {new:true,upsert:true}).lean()
+  invalidate()
+  res.json(await adminConfig(row))
+})
+adminContent.post('/chat-config/test', validate(testChatInput), testChat)
+adminContent.post('/chat-config/reset', async (req,res) => {
+  const row = await ChatConfig.findByIdAndUpdate(chatConfigId, {$set:defaults()}, {new:true,upsert:true}).lean()
+  invalidate()
+  res.json(await adminConfig(row))
+})

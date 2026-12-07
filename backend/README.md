@@ -61,6 +61,10 @@ The admin panel uses an `httpOnly` session cookie backed by an HS256 JWT and a s
 | GET, POST | `/api/admin/{projects,certificates,skills,experience,education,profile,messages}` | List or create records |
 | GET, PATCH, PUT, DELETE | `/api/admin/{collection}/:id` | Read, partially update, fully replace, or delete a record |
 | PATCH | `/api/admin/messages/:id/read` | Mark an inbox message read |
+| GET | `/api/admin/chat-config` | Read effective Jarvis settings |
+| PATCH | `/api/admin/chat-config` | Update selected fields, including individual behaviour and knowledge fields |
+| POST | `/api/admin/chat-config/test` | Preview a complete draft with `{ config, message }`. Returns `{ reply }` without saving |
+| POST | `/api/admin/chat-config/reset` | Restore built-in defaults and invalidate the prompt cache |
 | GET | `/api/admin/settings` | Read settings |
 | PATCH | `/api/admin/settings` | Partially update singleton settings |
 | POST | `/api/admin/uploads` | Upload one JPEG, PNG, or WebP image (5 MiB maximum) |

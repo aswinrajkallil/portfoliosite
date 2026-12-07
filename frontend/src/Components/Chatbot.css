@@ -211,3 +211,12 @@
 @media (prefers-reduced-motion:reduce){
   .chatbot-window,.chatbot-toggle{animation:none;transition:none}
 }
+
+.chatbot-question {
+  align-self: flex-start;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  padding: .35rem .75rem;
+  cursor: pointer;
+}
+

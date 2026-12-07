@@ -56,3 +56,7 @@
 .admin-shell .inbox-detail{overflow-wrap:anywhere;align-self:start}
 .admin-shell .message-body{white-space:pre-wrap;margin:1rem 0}
 @media(max-width:700px){.admin-shell .inbox{display:block}.admin-shell .detail-open .inbox-list{display:none}.admin-shell .settings-fields input{max-width:100%}}
+.admin-shell :is(input,textarea,select,button){border-color:#777681}
+.admin-shell dialog :focus-visible{outline-offset:2px}
+.admin-shell a:not(nav a):hover,.admin-shell a:not(nav a):focus-visible{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){html:has(.admin-shell){scroll-behavior:auto}}

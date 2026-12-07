@@ -5,6 +5,7 @@ import {z} from 'zod'
 import {connect} from '../database.js'
 import {Admin,inputs,models} from '../models.js'
 import {Settings,settingsId,settingsInput} from '../models/portfolio.js'
+import {ChatConfig,chatConfigId,defaults} from '../models/chatConfig.js'
 // TODO(owner): review Katha, WoofTale, and Clinic before publishing them.
 try{
  const readSeed=async name=>JSON.parse(await readFile(new URL(`./${name}.json`,import.meta.url),'utf8'))
@@ -31,6 +32,8 @@ try{
  await models.profile.updateOne({_id:'000000000000000000000003'},{$setOnInsert:profile},{upsert:true})
  const settings=settingsInput.parse(await readSeed('settings'))
  await Settings.updateOne({_id:settingsId},{$setOnInsert:settings},{upsert:true})
+ const existingSettings=await Settings.findById(settingsId).lean()
+ await ChatConfig.updateOne({_id:chatConfigId},{$setOnInsert:defaults(existingSettings?.chatbotGreeting)},{upsert:true})
  console.log('Seed complete.')
 }catch{console.error('Seed failed. Check database access and admin environment variables.');process.exitCode=1}
 finally{await mongoose.disconnect()}

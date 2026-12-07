@@ -25,10 +25,10 @@ export const EmptyState = ({children}) => <div className="panel">{children}</div
 export const PageHeader = ({children}) => <h1>{children}</h1>
 export function Toast({notice,dismiss}) {
   useEffect(()=>{if(notice){const timer=setTimeout(dismiss,5500);return ()=>clearTimeout(timer)}},[notice,dismiss])
-  return <div aria-live="polite">{notice && <div className={'toast '+notice.type}>{notice.message} <button onClick={dismiss} aria-label="Dismiss notification">×</button></div>}</div>
+  return <div aria-live="polite">{notice && <div className={'toast '+notice.type}>{notice.message} <button aria-label="Dismiss notification" onClick={dismiss}>×</button></div>}</div>
 }
 export function ConfirmDialog({title,children,onConfirm,onClose}) {
   const ref=useRef(null), id=useId()
-  useEffect(()=>{const dialog=ref.current, opener=document.activeElement;dialog.showModal();return ()=>{dialog.close();opener?.focus()}},[])
-  return <dialog ref={ref} aria-labelledby={id} onCancel={e=>{e.preventDefault();onClose()}}><h2 id={id}>{title}</h2><p>{children}</p><Button onClick={onClose}>Cancel</Button> <Button variant="primary" onClick={onConfirm}>Confirm</Button></dialog>
+  useEffect(()=>{const dialog=ref.current, opener=document.activeElement;dialog.showModal();return ()=>{dialog.close();(opener?.isConnected ? opener : document.getElementById('admin-content'))?.focus()}},[])
+  return <dialog ref={ref} aria-labelledby={id} onCancel={e=>{e.preventDefault();onClose()}}><h2 id={id}>{title}</h2><p>{children}</p><Button autoFocus onClick={onClose}>Cancel</Button> <Button variant="primary" onClick={onConfirm}>Confirm</Button></dialog>
 }

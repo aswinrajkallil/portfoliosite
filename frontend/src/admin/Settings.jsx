@@ -9,7 +9,7 @@ const groups={
   'Contact and links':'email location socials.github socials.linkedin socials.instagram',
   Resume:'resumeUrl',
   'Section headings and copy':'connectTitle techStackTitle technologiesTitle technologiesDescription roadmapTitle roadmapDescription contactTitle contactDescription',
-  'Footer and chatbot':'footerName footerTagline copyrightText chatbotGreeting',
+  Footer:'footerName footerTagline copyrightText',
   SEO:'seo.title seo.description seo.ogImage',
 }
 const isUrl=k=>k.startsWith('socials.') || ['resumeUrl','seo.ogImage'].includes(k)
@@ -51,9 +51,9 @@ function SettingsForm({base,setBase,notify}){
     const props={value,onChange:e=>change(k,e.target.value)}
     const label=k==='availability'?'Show Available to Work badge':k.replace(/^.*\./,'').replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase())
     return <div key={k}><FormField label={label} error={errors[k]} hint={isUrl(k)&&read(base,k)?'A saved URL can be replaced but cannot be cleared.':undefined}>
-      {k==='availability'?<Toggle checked={value} onChange={e=>change(k,e.target.checked)}/>:k.toLowerCase().includes('description')||k==='chatbotGreeting'?<Textarea {...props}/>:<TextInput {...props} type={isUrl(k)?'url':k==='email'?'email':'text'}/>}
+      {k==='availability'?<Toggle checked={value} onChange={e=>change(k,e.target.checked)}/>:k.toLowerCase().includes('description')?<Textarea {...props}/>:<TextInput {...props} type={isUrl(k)?'url':k==='email'?'email':'text'}/>}
     </FormField>{['resumeUrl','seo.ogImage'].includes(k) && <div><label>{k==='resumeUrl'?'Upload PDF':'Upload image'} <input type="file" accept={k==='resumeUrl'?'application/pdf':'image/jpeg,image/png,image/webp'} onChange={e=>{void pick(e.target.files[0],k);e.target.value=''}}/></label> {validUrl(value)&&<a href={value} target="_blank" rel="noreferrer">Open ↗</a>}</div>}
-    {k==='chatbotGreeting' && <section aria-label="Chat greeting preview"><h3>Greeting preview</h3><ul>{value.replaceAll(String.fromCharCode(7), "\n").split("\n").map(x=>x.trim()).filter(Boolean).map((line,i)=><li key={i}>• {line.replace(/\*\*/g,'')}</li>)}</ul></section>}</div>
+    </div>
   })}</details>)}</fieldset><div className="settings-save panel"><span aria-live="polite">{changes.length?changes.length+' unsaved changes':'All changes saved'}</span><Button type="submit" disabled={!changes.length||busy}>Save settings</Button></div></form>
 }
 export default function Settings({notify}){
@@ -62,4 +62,3 @@ export default function Settings({notify}){
   if(base)return <SettingsForm base={base} setBase={setBase} notify={notify}/>
   return error?<p>{error} <Button onClick={()=>retry(attempt+1)}>Retry</Button></p>:<Skeleton/>
 }
-

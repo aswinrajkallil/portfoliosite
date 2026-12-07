@@ -30,7 +30,7 @@ function BotMessage({ text }) {
 }
 
 const Chatbot = () => {
-  const { settings } = useSite();
+  const { settings, chatConfig = {} } = useSite();
   const [open, setOpen] = useState(false);
 
   const [input, setInput] = useState("");
@@ -49,22 +49,10 @@ const Chatbot = () => {
     });
   }, [messages, loading]);
 
-useEffect(() => {
-  const warmup = async () => {
-    try {
-      await post("/api/chat", { message: "Warmup request" });
-    } catch {
-      // Warming the API is best effort.
-    }
-  };
+  const sendMessage = async (question = input) => {
+    if (!question.trim() || loading) return;
 
-  warmup();
-}, []);
-
-  const sendMessage = async () => {
-    if (!input.trim() || loading) return;
-
-    const currentMessage = input.trim();
+    const currentMessage = question.trim();
 
     const userMessage = {
       sender: "user",
@@ -81,7 +69,9 @@ useEffect(() => {
 
     try {
       const data = await post("/api/chat", {
-        message: currentMessage,
+        messages: [...messages.filter(m => m.sender === 'user' || !m.error).map(m => ({
+          role: m.sender === 'user' ? 'user' : 'assistant', content: m.text.slice(0, 500),
+        })), { role: 'user', content: currentMessage }].slice(-10),
       });
 
       setMessages((prev) => [
@@ -93,14 +83,13 @@ useEffect(() => {
             "No response received.",
         },
       ]);
-    } catch (error) {
-      console.log(error);
+    } catch {
 
       setMessages((prev) => [
         ...prev,
         {
-          sender: "bot",
-          text:
+          sender: "bot", error: true,
+          text: chatConfig.errorMessage ||
             "• Sorry, something went wrong.\n• Please try again later.",
         },
       ]);
@@ -119,10 +108,11 @@ useEffect(() => {
     }
   };
 
+  if (chatConfig.enabled === false) return null;
   return (
     <>
       <button
-        className="chatbot-toggle"
+        className="chatbot-toggle" aria-label="Toggle chat"
         onClick={() =>
           setOpen(!open)
         }
@@ -137,14 +127,14 @@ useEffect(() => {
       {open && (
         <div className="chatbot-window">
           <div className="chatbot-header">
-            <h4>JARVIS AI</h4>
+            <h4>{chatConfig.assistantName || 'JARVIS AI'}</h4>
             <span>
-              Portfolio Assistant
+              {chatConfig.headerSubtitle || 'Portfolio Assistant'}
             </span>
           </div>
 
           <div className="chatbot-messages">
-            {[{ sender: "bot", text: settings.chatbotGreeting }, ...messages].map(
+            {[{ sender: "bot", text: chatConfig.greeting || settings.chatbotGreeting }, ...messages].map(
               (msg, index) => (
                 <div
                   key={index}
@@ -167,6 +157,9 @@ useEffect(() => {
               )
             )}
 
+            {!messages.length && chatConfig.suggestedQuestions?.map((question, index) => (
+              <button type="button" className="chatbot-question" key={index} onClick={() => sendMessage(question)}>{question}</button>
+            ))}
             {loading && (
               <div className="bot-message">
                 <div className="typing">
@@ -183,7 +176,7 @@ useEffect(() => {
           <div className="chatbot-input">
             <input
               type="text"
-              placeholder="Ask about Aswin..."
+              aria-label="Chat message" maxLength={500} placeholder={chatConfig.inputPlaceholder || "Ask about Aswin..."}
               value={input}
               disabled={loading}
               onChange={(e) =>
@@ -197,9 +190,7 @@ useEffect(() => {
             />
 
             <button
-              onClick={
-                sendMessage
-              }
+              aria-label="Send message" onClick={() => sendMessage()}
               disabled={
                 loading
               }

@@ -57,8 +57,8 @@ export default function ContentManager({notify,section="projects"}){
     {section==='skills' && <ContentEditor quick section={section} record={fresh} notify={notify} onSaved={row=>setRows(prev=>sortRows([...prev,row]))}/>}
     {visible.length?<table className="project-list"><thead><tr>{(project?['Title','Phase','Status','Publication','Order','Actions']:['Name','Details','Order','Actions']).map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>{visible.map((r,i)=><tr key={r._id} draggable={!busy} onDragStart={e=>e.dataTransfer.setData('text/plain',r._id)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void move(e.dataTransfer.getData('text/plain'),r._id)}}>
       <td>{displayName(r)}</td>{project?<><td>{r.phase}</td><td><Badge>{statuses[r.status] || '—'}</Badge></td><td><Badge>{r.published?'Published':'Draft'}</Badge></td></>:<td>{section==='certificates' && r.coverImage?.url && <img className="project-preview" alt="" src={r.coverImage.url}/>} {r.group || r.role || r.course || r.issuer}</td>}<td>#{r.order}</td><td>
-      <Button disabled={busy || !i} aria-label={'Move '+displayName(r)+' up'} onClick={()=>move(r._id,visible[i-1]._id)}>↑</Button>
-      <Button disabled={busy || i===visible.length-1} aria-label={'Move '+displayName(r)+' down'} onClick={()=>move(r._id,visible[i+1]._id)}>↓</Button>
+      <Button disabled={busy || !i} aria-label={'Move '+displayName(r)+' up'} onClick={()=>move(r._id,visible[i-1]._id)}>Up</Button>
+      <Button disabled={busy || i===visible.length-1} aria-label={'Move '+displayName(r)+' down'} onClick={()=>move(r._id,visible[i+1]._id)}>Down</Button>
       <Button disabled={busy} onClick={()=>{if(canLeave())edit(r._id)}}>Edit</Button><Button disabled={busy} onClick={()=>setConfirm(r)}>Delete</Button></td></tr>)}</tbody></table>:<EmptyState>{rows.length?'No matching records.':'No records yet.'}</EmptyState>}
     <span aria-live="polite">{announcement}</span>
     {dialog}</>
