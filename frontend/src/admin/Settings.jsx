@@ -44,7 +44,10 @@ function SettingsForm({base,setBase,notify}){
     }
     const data=new FormData();data.append(pdf?'file':'image',file);setBusy(true)
     try{const asset=await upload('/api/admin/uploads'+(pdf?'/resume':''),data,{timeout:60000});change(key,asset.url)}
-    catch(e){handleError(e,notify)}finally{setBusy(false)}
+    catch(e){
+      handleError(e,notify)
+      if(pdf)setErrors(prev=>({...prev,[key]:e.message}))
+    }finally{setBusy(false)}
   }
   return <form onSubmit={save} noValidate><fieldset className="settings-fields" disabled={busy}>{Object.entries(groups).map(([group,keys])=><details className="panel" key={group} open={group==='Hero'||keys.split(' ').some(k=>errors[k])}><summary>{group}</summary>{keys.split(' ').map(k=>{
     const value=draft[k]??read(base,k)

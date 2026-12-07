@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto'
 import multer from 'multer'
 import {v2 as cloudinary} from 'cloudinary'
 import {fail} from '../middleware/http.js'
@@ -24,9 +25,24 @@ export async function uploadPdf(req,res){
  if(!hasPdfMagicBytes(b))throw fail(415,'Invalid PDF content')
  cloudinary.config({cloud_name:process.env.CLOUDINARY_CLOUD_NAME,api_key:process.env.CLOUDINARY_API_KEY,api_secret:process.env.CLOUDINARY_API_SECRET})
  try{
-  const result=await new Promise((resolve,reject)=>cloudinary.uploader.upload_stream({resource_type:'raw',folder:'portfolio',format:'pdf'},(err,result)=>err?reject(err):resolve(result)).end(b))
+  const result=await new Promise((resolve,reject)=>{
+   const stream=cloudinary.uploader.upload_stream(
+    {resource_type:'raw',folder:'portfolio',public_id:`resume-${randomUUID()}.pdf`},
+    (err,asset)=>err?reject(err):resolve(asset)
+   )
+   stream.once('error',reject)
+   stream.end(b)
+  })
+  if(!result?.secure_url)throw new Error('Cloudinary returned no PDF URL')
   res.status(201).json({url:result.secure_url,publicId:result.public_id})
- }catch(error){logger.error('Cloudinary PDF upload failed',errorDetails(error));throw fail(502,'PDF upload failed')}
+ }catch(error){
+  const {status,message}=errorDetails(error)
+  logger.error('Cloudinary PDF upload failed',{providerStatus:status,providerMessage:message})
+  const hint=status===401||status===403?'Check the Cloudinary credentials and upload permissions.':
+   status===400?'Cloudinary rejected the upload parameters. Check the backend log.':
+   'Check the backend log for the Cloudinary response.'
+  throw fail(502,`PDF upload failed. ${hint}`)
+ }
 }
 
 export async function destroyCloudinaryImage(publicId){
