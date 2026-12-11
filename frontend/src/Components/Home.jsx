@@ -1,4 +1,5 @@
 import { useSiteData } from '../data/useSite.js'
+import { NewspaperNavigation } from './NewspaperHeader.jsx'
 import Hero from './Hero.jsx'
 import TechStack from './TechStack.jsx'
 import Snake from './Snake.jsx'
@@ -31,11 +32,7 @@ export default function Home() {
     ].filter(section => section.visible)
 
     return <>
-        <nav className="news-navigation" aria-label="Portfolio sections">
-            <a href="#home">Home</a>
-            {sections.map(section => <a key={section.id} href={'#' + section.id}>{section.label}</a>)}
-            <a href="#contact">Contact</a>
-        </nav>
+        <NewspaperNavigation sections={sections} />
         <main id="news-main" tabIndex={-1}>
             {hasSite && <Hero />}
             {sections.map(section => <section key={section.id} id={section.id} className="news-section">
