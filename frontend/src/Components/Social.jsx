@@ -1,10 +1,11 @@
 import { useSite } from '../data/useSite.js'
 import { httpUrl } from '../lib/editorialRecord.js'
-import { FaLinkedin, FaGithub, FaInstagram } from 'react-icons/fa';
+import { FaLinkedin, FaGithub } from 'react-icons/fa';
 import { MdEmail } from 'react-icons/md';
 
 const Social = () => {
   const { settings } = useSite();
+  if (!settings.email && !httpUrl(settings.socials.linkedin) && !httpUrl(settings.socials.github)) return null
   return (
     <div className="social-section">
     {settings.connectTitle && <h3 className="section-heading">{settings.connectTitle}</h3>}
@@ -28,16 +29,6 @@ const Social = () => {
             aria-label="GitHub"
         >
             <FaGithub />
-        </a>}
-
-        {httpUrl(settings.socials.instagram) && <a
-            className="social-link"
-            href={httpUrl(settings.socials.instagram)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-        >
-            <FaInstagram />
         </a>}
 
         {settings.email && <a

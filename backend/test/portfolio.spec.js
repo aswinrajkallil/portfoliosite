@@ -164,6 +164,43 @@ describe('uploads', () => {
     return loggedInAgent()
   }
 
+  it('requires a session for portrait uploads and replacements', async () => {
+    await request(app).post('/api/admin/uploads?purpose=profile').expect(401)
+    await request(app).patch('/api/admin/profile/id').send({imageUrl:'https://example.com/image.png'}).expect(401)
+  })
+
+  it('persists the uploaded portrait before cleaning up the previous image', async () => {
+    const client = await agent()
+    const old = {_id:'id',imageUrl:'https://example.com/old.png',imagePublicId:'portfolio/profile/old'}
+    const asset = {public_id:'portfolio/profile/new',secure_url:'https://res.cloudinary.com/demo/image/upload/portfolio/profile/new.png'}
+    vi.spyOn(cloudinary.uploader,'upload_stream').mockImplementation((options,callback)=>{
+      expect(options.folder).toBe('portfolio/profile')
+      return {end:()=>callback(null,asset)}
+    })
+    const uploaded = await client.post('/api/admin/uploads?purpose=profile')
+      .attach('image', Buffer.from('89504e470d0a1a0a','hex'),{filename:'photo.png',contentType:'image/png'}).expect(201)
+    const fields = {imageUrl:uploaded.body.url,imagePublicId:uploaded.body.publicId}
+    vi.spyOn(models.profile,'findById').mockImplementation(()=>query(old))
+    const write = vi.spyOn(models.profile,'findOneAndUpdate').mockResolvedValueOnce(null).mockResolvedValue({...old,...fields})
+    const destroy = vi.spyOn(cloudinary.uploader,'destroy').mockResolvedValue({result:'ok'})
+    await client.patch('/api/admin/profile/id').send(fields).expect(409)
+    expect(destroy).not.toHaveBeenCalled()
+    await client.patch('/api/admin/profile/id').send(fields).expect(200)
+    expect(write).toHaveBeenCalledWith(old,{$set:fields},{new:true})
+    expect(destroy).toHaveBeenCalledWith(old.imagePublicId)
+    models.profile.findOne.mockImplementation(()=>query({...old,...fields}))
+    expect((await client.get('/api/site').expect(200)).body.profile.imageUrl).toBe(asset.secure_url)
+  })
+
+  it('reports a failed Cloudinary portrait upload without changing the profile', async () => {
+    const client=await agent()
+    vi.spyOn(cloudinary.uploader,'upload_stream').mockImplementation((_,cb)=>({end:()=>cb(new Error('Unavailable'))}))
+    const write=vi.spyOn(models.profile,'findOneAndUpdate')
+    await client.post('/api/admin/uploads?purpose=profile')
+      .attach('image',Buffer.from('89504e470d0a1a0a','hex'),{filename:'photo.png',contentType:'image/png'}).expect(502)
+    expect(write).not.toHaveBeenCalled()
+  })
+
   it('uploads valid image bytes to Cloudinary', async () => {
     vi.spyOn(cloudinary.uploader, 'upload_stream').mockImplementation((options, callback) => ({
       end: () => callback(null, {

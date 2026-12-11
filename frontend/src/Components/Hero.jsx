@@ -43,7 +43,7 @@ export default function Hero() {
                 <a href="#contact">Let's connect</a>
                 <button type="button" onClick={downloadResume}>Download résumé</button>
             </div>
-            {(settings.email || Object.values(settings.socials).some(Boolean)) && <Social />}
+            <Social />
         </div>
         {image && <figure><img src={profile.imageUrl} alt={profile.name || name || 'Portfolio portrait'}
             onError={() => setFailedImage(profile.imageUrl)} /></figure>}

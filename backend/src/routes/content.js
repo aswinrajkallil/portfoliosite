@@ -44,12 +44,22 @@ for(const name of ['projects','skills','experience','education','certificates','
   publicContent.get(path,async(req,res)=>res.json(await model.find(filter).sort(sort).lean()))
   if(name==='projects'||name==='certificates')publicContent.get(path+'/:key',(req,res)=>result(res,model.findOne({...filter,[name==='projects'?'slug':'_id']:req.params.key})))
  }
- adminContent.get(path,async(req,res)=>res.json(await model.find().sort(name==='messages'?{createdAt:-1}:sort).lean()))
+ adminContent.get(path,async(req,res)=>res.json(await model.find().sort(name==='messages'?{createdAt:-1}:name==='profile'?{updatedAt:-1}:sort).lean()))
  adminContent.get(path+'/:id',(req,res)=>result(res,model.findById(req.params.id)))
  adminContent.post(path,validate(inputs[name]),async(req,res)=>{const row=await model.create(req.body);invalidate();res.status(201).json(row)})
  const update=async(req,res)=>{
   const before=await model.findById(req.params.id).lean()
   if(!before)throw fail(404,'Record not found')
+  if(name==='profile' && Object.hasOwn(req.body,'imageUrl')){
+   const changes={$set:req.body}
+   if(!req.body.imagePublicId && req.body.imageUrl!==before.imageUrl)changes.$unset={imagePublicId:1}
+   const row=await model.findOneAndUpdate({_id:before._id,imageUrl:before.imageUrl??null,imagePublicId:before.imagePublicId??null},changes,{new:true})
+   if(!row)throw fail(409,'The profile photo changed. Reload before replacing it.')
+   invalidate()
+   if(before.imagePublicId && before.imagePublicId!==row.imagePublicId)await destroyCloudinaryImage(before.imagePublicId)
+   return res.json(row)
+  }
+  if(name==='profile' && req.body.imagePublicId)throw fail(400,'Profile image URL is required')
   const row=await model.findByIdAndUpdate(req.params.id,{$set:req.body},{new:true})
   await cleanupRemovedImages(before,row?.toObject())
   invalidate()
@@ -61,6 +71,7 @@ for(const name of ['projects','skills','experience','education','certificates','
   const before=await model.findById(req.params.id).lean()
   if(!before)throw fail(404,'Record not found')
   const row=await model.findByIdAndDelete(req.params.id)
+  if(name==='profile' && row?.imagePublicId)await destroyCloudinaryImage(row.imagePublicId)
   await cleanupRemovedImages(before,null)
   invalidate()
   res.json(row)

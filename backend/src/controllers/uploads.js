@@ -14,7 +14,8 @@ export async function upload(req,res){
  if(kind!==req.file.mimetype)throw fail(415,'Invalid image content')
  cloudinary.config({cloud_name:process.env.CLOUDINARY_CLOUD_NAME,api_key:process.env.CLOUDINARY_API_KEY,api_secret:process.env.CLOUDINARY_API_SECRET})
  try{
-  const result=await new Promise((resolve,reject)=>cloudinary.uploader.upload_stream({resource_type:'image',allowed_formats:['jpg','jpeg','png','webp'],folder:'portfolio'},(err,result)=>err?reject(err):resolve(result)).end(b))
+  const result=await new Promise((resolve,reject)=>cloudinary.uploader.upload_stream({resource_type:'image',allowed_formats:['jpg','jpeg','png','webp'],folder:req.query.purpose==='profile'?'portfolio/profile':'portfolio'},(err,result)=>err?reject(err):resolve(result)).end(b))
+  if(!result?.secure_url?.startsWith('https://') || !result.public_id)throw new Error('Incomplete image upload response')
   res.status(201).json({url:result.secure_url,publicId:result.public_id})
  }catch(error){logger.error('Cloudinary upload failed',errorDetails(error));throw fail(502,'Image upload failed')}
 }
