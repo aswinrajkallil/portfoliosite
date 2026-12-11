@@ -9,7 +9,7 @@ const Social = () => {
     <h4 className="section-heading">{settings.connectTitle}</h4>
 
     <div className="social-links">
-        <a
+        {settings.socials.linkedin && <a
             className="social-link"
             href={settings.socials.linkedin}
             target="_blank"
@@ -17,9 +17,9 @@ const Social = () => {
             aria-label="LinkedIn"
         >
             <FaLinkedin />
-        </a>
+        </a>}
 
-        <a
+        {settings.socials.github && <a
             className="social-link"
             href={settings.socials.github}
             target="_blank"
@@ -27,9 +27,9 @@ const Social = () => {
             aria-label="GitHub"
         >
             <FaGithub />
-        </a>
+        </a>}
 
-        <a
+        {settings.socials.instagram && <a
             className="social-link"
             href={settings.socials.instagram}
             target="_blank"
@@ -37,15 +37,15 @@ const Social = () => {
             aria-label="Instagram"
         >
             <FaInstagram />
-        </a>
+        </a>}
 
-        <a
+        {settings.email && <a
             className="social-link"
             href={"mailto:" + settings.email}
             aria-label="Email"
         >
             <MdEmail />
-        </a>
+        </a>}
         </div>
     </div>      
 

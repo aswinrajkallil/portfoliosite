@@ -13,29 +13,29 @@ const Footer = () => {
         <p className="footer-text">{settings.footerTagline}</p>
 
         <div className="footer-socials">
-          <a
+          {settings.socials.github && <a
             href={settings.socials.github}
             target="_blank"
             rel="noreferrer"
           >
             <FaGithub />
-          </a>
+          </a>}
 
-          <a
+          {settings.socials.linkedin && <a
             href={settings.socials.linkedin}
             target="_blank"
             rel="noreferrer"
           >
             <FaLinkedin />
-          </a>
+          </a>}
 
-          <a
+          {settings.socials.instagram && <a
             href={settings.socials.instagram}
             target="_blank"
             rel="noreferrer"
           >
             <FaInstagram />
-          </a>
+          </a>}
         </div>
 
         <div className="footer-line"></div>

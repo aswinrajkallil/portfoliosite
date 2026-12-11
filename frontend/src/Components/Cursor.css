@@ -1,22 +1,22 @@
-body {
-  cursor: none;
+.portfolio-public .custom-cursor {
+    display: none;
 }
 
-.custom-cursor {
-  position: fixed;
-  width: 12px;
-  height: 12px;
-  background: white;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 999999;
+@media (hover: hover) and (pointer: fine) {
+    .portfolio-public.has-custom-cursor {
+        cursor: none;
+    }
 
-  transform: translate(-50%, -50%);
-
-  box-shadow:
-    0 0 10px rgba(255,255,255,.8),
-    0 0 20px rgba(255,255,255,.6),
-    0 0 40px rgba(255,255,255,.4);
-
-  will-change: transform;
+    .portfolio-public .custom-cursor:not([hidden]) {
+        display: block;
+        position: fixed;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--news-ink);
+        border: 2px solid white;
+        pointer-events: none;
+        z-index: 110;
+        transform: translate(-50%, -50%);
+    }
 }

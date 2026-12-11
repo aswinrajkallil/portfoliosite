@@ -23,7 +23,7 @@ export const fallbackSite = {
         footerName: 'Aswin Raj',
         footerTagline: 'MERN Stack Developer | React Enthusiast',
         copyrightText: 'c 2026 Aswin Raj. Built with React.',
-        chatbotGreeting: "\u0007 Hi, I'm Jarvis AI.\n\u0007 I can answer questions about Aswin Raj K C.\n\u0007 Ask me about his projects, skills, education, or experience.",
+        chatbotGreeting: "\u0007 Hi, I'm Buddhi.\n\u0007 I can answer questions about Aswin Raj K C.\n\u0007 Ask me about his projects, skills, education, or experience.",
         contactTitle: 'Get In Touch',
         contactDescription: 'Have a project in mind or just want to say hello? Feel free to reach out.',
         roadmapTitle: 'Developer Roadmap',

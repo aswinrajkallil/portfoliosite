@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import Home from './Components/Home.jsx'
 import './App.css'
-import Cursor from './Components/Cursor.jsx';
+import NewspaperLayout from './Components/NewspaperLayout.jsx'
 import { SiteProvider } from './data/SiteContext.jsx'
 
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
@@ -38,10 +38,9 @@ function AdminRoute() {
 function PublicApp() {
     return (
         <SiteProvider>
-            <div className="App">
-                <Cursor />
+            <NewspaperLayout>
                 <Home />
-            </div>
+            </NewspaperLayout>
         </SiteProvider>
     )
 }

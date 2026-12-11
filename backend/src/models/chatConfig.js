@@ -38,9 +38,9 @@ export const ChatConfig = mongoose.model('ChatConfig', new mongoose.Schema({
 
 export function defaults(greeting) {
   return {
-    enabled: true, assistantName: 'JARVIS AI', headerSubtitle: 'Portfolio Assistant',
+    enabled: true, assistantName: 'Buddhi', headerSubtitle: 'Portfolio Assistant',
     inputPlaceholder: 'Ask about Aswin...', greeting: greeting || seedSettings.chatbotGreeting,
-    errorMessage: '\u0007 Sorry, something went wrong.\n\u0007 Please try again later.',
+    errorMessage: '\u0007 Buddhi is temporarily unavailable.\n\u0007 Please try again later.',
     suggestedQuestions: [], behaviour: { tone: 'concise', responseLength: 'medium',
       language: 'match the user', customInstructions: '', refusalMessage: 'not currently available' },
     knowledge: { ...Object.fromEntries(sources.map(key => [key, true])), extraFacts: '' },

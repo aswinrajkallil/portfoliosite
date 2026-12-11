@@ -43,7 +43,7 @@ The server trusts one reverse proxy hop. The proxy must replace forwarded client
 | GET | `/api/skills`, `/api/experience`, `/api/education` | Portfolio records |
 | GET | `/api/profile` | Most recently updated profile record, or `{}` |
 | GET | `/api/settings` | Singleton site settings, or `{}` |
-| POST | `/api/chat` | Jarvis chat; accepts up to 10 messages of 500 characters each, or the legacy single `message` field |
+| POST | `/api/chat` | Buddhi chat; accepts up to 10 messages of 500 characters each, or the legacy single `message` field |
 | POST | `/api/contact` | Saves a contact message and sends an email notification |
 
 Successful public GET responses use `Cache-Control: public, max-age=60, stale-while-revalidate=300`. Public projects and certificates exclude unpublished records. Contact submissions are limited to five per IP per hour; chat is limited to 50 per IP per 15 minutes. The JSON request body limit is 128 KiB.
@@ -61,7 +61,7 @@ The admin panel uses an `httpOnly` session cookie backed by an HS256 JWT and a s
 | GET, POST | `/api/admin/{projects,certificates,skills,experience,education,profile,messages}` | List or create records |
 | GET, PATCH, PUT, DELETE | `/api/admin/{collection}/:id` | Read, partially update, fully replace, or delete a record |
 | PATCH | `/api/admin/messages/:id/read` | Mark an inbox message read |
-| GET | `/api/admin/chat-config` | Read effective Jarvis settings |
+| GET | `/api/admin/chat-config` | Read effective Buddhi settings |
 | PATCH | `/api/admin/chat-config` | Update selected fields, including individual behaviour and knowledge fields |
 | POST | `/api/admin/chat-config/test` | Preview a complete draft with `{ config, message }`. Returns `{ reply }` without saving |
 | POST | `/api/admin/chat-config/reset` | Restore built-in defaults and invalidate the prompt cache |

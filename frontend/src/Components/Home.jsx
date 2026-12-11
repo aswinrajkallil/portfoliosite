@@ -1,45 +1,38 @@
-import './Home.css';
+import { useSiteData } from '../data/useSite.js'
+import Hero from './Hero.jsx'
+import TechStack from './TechStack.jsx'
+import Snake from './Snake.jsx'
+import Projects from './Project.jsx'
+import Contact from './Contact.jsx'
+import Footer from './Footer.jsx'
+import RecordSection from './RecordSection.jsx'
+import './Home.css'
 
-import Hero from './Hero';
-import Social from './Social';
-import TechStack from './TechStack';
-import Snake from './Snake';
-import Roadmap from './Project';
-import Contact from './Contact';
-import Footer from './Footer';
-import Chatbot from './Chatbot';
+export default function Home() {
+    const { source, site } = useSiteData()
+    const hasSite = source !== 'none'
+    const sections = [
+        { id: 'projects', label: 'Projects', visible: site.projects.some(p => p.published), body: <Projects /> },
+        { id: 'experience', label: 'Experience', visible: site.experience.length, body: <RecordSection kind="experience" /> },
+        { id: 'skills', label: 'Skills', visible: site.skills.length, body: <TechStack /> },
+        { id: 'certificates', label: 'Certificates', visible: site.certificates.length, body: <RecordSection kind="certificates" /> },
+        { id: 'education', label: 'Education', visible: site.education.length, body: <RecordSection kind="education" /> },
+    ].filter(section => section.visible)
 
-const Home = () => {
-  return (
-    <div className="home-page">
-      <Chatbot />
-
-      {/* Hero Section */}
-      <section className="hero-section">
-        <Hero />
-
-        <div className="hero-sidebar">
-          <Social />
-          <TechStack />
-        </div>
-      </section>
-
-      {/* Snake Animation */}
-      <section className="tech-snake-section">
-        <Snake />
-      </section>
-
-
-      {/* Roadmap */}
-      <Roadmap />
-
-      {/* Contact */}
-      <Contact />
-
-      {/* Footer */}
-      <Footer />
-    </div>
-  );
-};
-
-export default Home;
+    return <>
+        <nav className="news-navigation" aria-label="Portfolio sections">
+            <a href="#home">Home</a>
+            {sections.map(section => <a key={section.id} href={'#' + section.id}>{section.label}</a>)}
+            <a href="#contact">Contact</a>
+        </nav>
+        <main id="news-main" tabIndex={-1}>
+            {hasSite && <Hero />}
+            {sections.map(section => <section key={section.id} id={section.id} className="news-section">
+                {section.body}
+            </section>)}
+            {hasSite && <div className="news-snake"><Snake /></div>}
+            <Contact />
+        </main>
+        {hasSite && <Footer />}
+    </>
+}

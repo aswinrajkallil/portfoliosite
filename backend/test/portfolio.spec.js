@@ -128,7 +128,7 @@ describe('chat', () => {
       .post('/api/chat')
       .send({ message: 'Hello' })
       .expect(503)
-    expect(response.body.message).toBe('Jarvis is temporarily unavailable.')
+    expect(response.body.message).toBe('Buddhi is temporarily unavailable.')
   })
 
   it('rejects invalid and oversized message histories before calling fetch', async () => {
@@ -303,7 +303,7 @@ describe('chat configuration', () => {
     const upstream = vi.fn()
     vi.stubGlobal('fetch',upstream)
     const {body} = await request(app).post('/api/chat').send({message:'Hello'}).expect(503)
-    expect(body.reply).toBe('Jarvis is temporarily unavailable.')
+    expect(body.reply).toBe('Buddhi is temporarily unavailable.')
     expect(upstream).not.toHaveBeenCalled()
   })
   it('tests an unsaved draft with immutable rules and the selected knowledge and limits', async () => {
@@ -328,7 +328,7 @@ describe('chat controllers without HTTP transport', () => {
   it('returns the disabled status without reading portfolio data', async () => {
     ChatConfig.findById.mockReturnValue(query({ enabled: false }))
     await expect(chat({ body: { messages: [] } }, {})).rejects.toMatchObject({
-      status: 503, message: 'Jarvis is temporarily unavailable.',
+      status: 503, message: 'Buddhi is temporarily unavailable.',
     })
     expect(models.projects.find).not.toHaveBeenCalled()
   })

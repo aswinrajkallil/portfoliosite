@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { get } from '../lib/api.js'
-import { fallbackSite } from './fallback.js'
 import { SiteContext } from './site-context.js'
 
 const CACHE_KEY = 'portfolio-site-v1'
+const emptySite = { settings: {}, profile: {}, projects: [], skills: [], experience: [], certificates: [], education: [] }
 let pendingSiteRequest
 let healthWarmupStarted = false
 
@@ -51,20 +51,28 @@ function warmServer() {
 }
 
 export function SiteProvider({ children }) {
-    const [site, setSite] = useState(() => readCache() || fallbackSite)
+    const [snapshot, setSnapshot] = useState(() => {
+        const cached = readCache()
+        return cached ? { site: cached, source: 'cache' } : { site: emptySite, source: 'none' }
+    })
+    const { site, source } = snapshot
+    const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
 
     const refresh = useCallback(async () => {
+        setLoading(true)
         try {
             const response = await fetchSite()
             if (!isSitePayload(response)) throw new Error('The site API returned an invalid response')
             writeCache(response)
-            setSite(response)
+            setSnapshot({ site: response, source: 'api' })
             setError(null)
             return response
         } catch (requestError) {
             setError(requestError)
             return null
+        } finally {
+            setLoading(false)
         }
     }, [])
 
@@ -76,12 +84,12 @@ export function SiteProvider({ children }) {
             if (!isSitePayload(response)) throw new Error('The site API returned an invalid response')
             writeCache(response)
             if (active) {
-                setSite(response)
+                setSnapshot({ site: response, source: 'api' })
                 setError(null)
             }
         }).catch(requestError => {
             if (active) setError(requestError)
-        })
+        }).finally(() => { if (active) setLoading(false) })
 
         return () => {
             active = false
@@ -89,9 +97,9 @@ export function SiteProvider({ children }) {
     }, [])
 
     const settings = useMemo(() => ({
-        ...fallbackSite.settings, ...site.settings,
-        socials: { ...fallbackSite.settings.socials, ...site.settings.socials },
-        seo: { ...fallbackSite.settings.seo, ...site.settings.seo },
+        ...site.settings,
+        socials: site.settings.socials || {},
+        seo: site.settings.seo || {},
     }), [site.settings])
     useEffect(() => {
         const original = document.title
@@ -105,7 +113,7 @@ export function SiteProvider({ children }) {
         }
         return () => { document.title = original; meta?.remove() }
     }, [settings.seo])
-    const value = useMemo(() => ({ site: { ...site, settings }, error, refresh }), [site, settings, error, refresh])
+    const value = useMemo(() => ({ site: { ...site, settings }, source, loading, error, refresh }), [site, settings, source, loading, error, refresh])
     return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>
 }
 

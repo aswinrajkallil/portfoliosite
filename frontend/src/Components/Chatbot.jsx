@@ -31,6 +31,7 @@ function BotMessage({ text }) {
 
 const Chatbot = () => {
   const { settings, chatConfig = {} } = useSite();
+  const assistantName = chatConfig.assistantName || 'Buddhi';
   const [open, setOpen] = useState(false);
 
   const [input, setInput] = useState("");
@@ -112,7 +113,7 @@ const Chatbot = () => {
   return (
     <>
       <button
-        className="chatbot-toggle" aria-label="Toggle chat"
+        className="chatbot-toggle" aria-label={`Toggle ${assistantName} chat`} aria-expanded={open}
         onClick={() =>
           setOpen(!open)
         }
@@ -127,7 +128,7 @@ const Chatbot = () => {
       {open && (
         <div className="chatbot-window">
           <div className="chatbot-header">
-            <h4>{chatConfig.assistantName || 'JARVIS AI'}</h4>
+            <h4>{assistantName}</h4>
             <span>
               {chatConfig.headerSubtitle || 'Portfolio Assistant'}
             </span>

@@ -1,7 +1,8 @@
 /* ==========================
    DESIGN TOKENS (Variables)
 ========================== */
-:root {
+
+.portfolio-public {
   --radius-md: 16px;
   --radius-lg: 18px;
   --transition-smooth: all 0.3s ease;
@@ -12,18 +13,19 @@
   --color-error: rgb(239 68 68);
   --color-text-muted: rgb(255 255 255 / 0.45);
 }
-
 /* ==========================
    CONTACT FORM ENHANCEMENTS
 ========================== */
-.input-group {
+
+.portfolio-public .input-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.form-input,
-.form-textarea {
+.portfolio-public .form-input,
+.portfolio-public .form-textarea {
+  min-height: 44px;
   width: 100%;
   padding: 16px 18px;
   border-radius: var(--radius-md);
@@ -31,61 +33,60 @@
   background: rgb(255 255 255 / 0.03);
   color: white;
   font-size: 1rem;
-  transition: var(--transition-smooth);
-
-  &::placeholder {
-    color: var(--color-text-muted);
-  }
-
-  &:focus {
-    outline: none;
-    border-color: color-mix(in srgb, var(--color-primary) 80%, transparent);
-    background: rgb(255 255 255 / 0.05);
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent),
-      0 0 20px color-mix(in srgb, var(--color-primary) 15%, transparent);
-  }
+  transition: var(--transition-smooth)
 }
 
+.portfolio-public .form-input::placeholder, .portfolio-public .form-textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.portfolio-public .form-input:focus, .portfolio-public .form-textarea:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--color-primary) 80%, transparent);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent),
+    0 0 20px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
 /* ==========================
    VALIDATION
 ========================== */
-.input-error {
-  /* Using native nesting to target self + focus override if needed */
+
+.portfolio-public .input-error {
   border-color: color-mix(in srgb, var(--color-error) 70%, transparent) !important;
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--color-error) 30%, transparent),
     0 0 20px color-mix(in srgb, var(--color-error) 12%, transparent);
 }
 
-.field-error {
+.portfolio-public .field-error {
   color: #ff6b6b;
   font-size: 0.85rem;
   padding-inline-start: 4px; /* Modern logical property */
-  animation: fadeIn 0.3s ease;
+  animation: portfolioFadeIn 0.3s ease;
 }
-
 /* ==========================
    SUBMIT BUTTON
 ========================== */
-.contact-form .btn {
+
+.portfolio-public .contact-form .btn {
   width: 100%;
   margin-top: 10px;
   height: 56px;
   border-radius: var(--radius-md);
   font-size: 1rem;
-  font-weight: 600;
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
+  font-weight: 600
 }
 
+.portfolio-public .contact-form .btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
 /* ==========================
    STATUS CARD
 ========================== */
-.form-status {
+
+.portfolio-public .form-status {
   margin-top: 24px;
   display: flex;
   align-items: center;
@@ -93,33 +94,32 @@
   padding: 18px;
   border-radius: var(--radius-lg);
   backdrop-filter: blur(20px); /* Webkit prefix dropped (fully supported natively now) */
-  animation: slideUp 0.35s ease;
+  animation: portfolioSlideUp 0.35s ease
 
-  /* Nested Modifier States */
-  &.success {
-    background: linear-gradient(135deg, rgb(34 197 94 / 0.12), rgb(34 197 94 / 0.03));
-    border: 1px solid rgb(34 197 94 / 0.25);
-    box-shadow: 0 0 20px rgb(34 197 94 / 0.08);
-
-    & .status-icon {
-      background: rgb(34 197 94 / 0.15);
-      color: var(--color-success);
-    }
-  }
-
-  &.error {
-    background: linear-gradient(135deg, rgb(239 68 68 / 0.12), rgb(239 68 68 / 0.03));
-    border: 1px solid rgb(239 68 68 / 0.25);
-    box-shadow: 0 0 20px rgb(239 68 68 / 0.08);
-
-    & .status-icon {
-      background: rgb(239 68 68 / 0.15);
-      color: var(--color-error);
-    }
-  }
+}
+.portfolio-public .form-status.success {
+  background: linear-gradient(135deg, rgb(34 197 94 / 0.12), rgb(34 197 94 / 0.03));
+  border: 1px solid rgb(34 197 94 / 0.25);
+  box-shadow: 0 0 20px rgb(34 197 94 / 0.08)
 }
 
-.status-icon {
+.portfolio-public .form-status.success .status-icon {
+  background: rgb(34 197 94 / 0.15);
+  color: var(--color-success);
+}
+
+.portfolio-public .form-status.error {
+  background: linear-gradient(135deg, rgb(239 68 68 / 0.12), rgb(239 68 68 / 0.03));
+  border: 1px solid rgb(239 68 68 / 0.25);
+  box-shadow: 0 0 20px rgb(239 68 68 / 0.08)
+}
+
+.portfolio-public .form-status.error .status-icon {
+  background: rgb(239 68 68 / 0.15);
+  color: var(--color-error);
+}
+
+.portfolio-public .status-icon {
   width: 52px;
   height: 52px;
   flex-shrink: 0;
@@ -131,26 +131,26 @@
   font-weight: 700;
 }
 
-.status-content {
-  flex: 1;
-
-  & h4 {
-    margin-bottom: 4px;
-    color: white;
-    font-size: 1rem;
-  }
-
-  & p {
-    margin: 0;
-    color: rgb(255 255 255 / 0.7);
-    line-height: 1.6;
-  }
+.portfolio-public .status-content {
+  flex: 1
 }
 
+.portfolio-public .status-content h4 {
+  margin-bottom: 4px;
+  color: white;
+  font-size: 1rem;
+}
+
+.portfolio-public .status-content p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.7);
+  line-height: 1.6;
+}
 /* ==========================
    ANIMATIONS
 ========================== */
-@keyframes slideUp {
+
+@keyframes portfolioSlideUp {
   from {
     opacity: 0;
     transform: translateY(12px);
@@ -161,26 +161,26 @@
   }
 }
 
-@keyframes fadeIn {
+@keyframes portfolioFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-
 /* ==========================
    MOBILE (Responsive Container Queries / Modern Media Queries)
 ========================== */
+
 @media (width <= 768px) {
-  .form-status {
+  .portfolio-public .form-status {
     flex-direction: column;
     text-align: center;
   }
 
-  .status-icon {
+  .portfolio-public .status-icon {
     width: 48px;
     height: 48px;
   }
 
-  .contact-form .btn {
+  .portfolio-public .contact-form .btn {
     height: 52px;
   }
 }

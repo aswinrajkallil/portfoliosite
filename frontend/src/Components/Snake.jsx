@@ -9,7 +9,8 @@ import {
   SiDocker,
   SiGithub,
 } from "react-icons/si";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from 'react'
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 
 const logos = [
@@ -27,14 +28,27 @@ const logos = [
 
 const Snake = () => {
   const { settings } = useSite();
-    const { scrollY } = useScroll();
-    const x = useTransform(
-    scrollY,
-    [0, 4000],
-    [0, -1200]
-);
+  const section = useRef(null)
+  const track = useRef(null)
+  const inView = useInView(section)
+  const reduced = useReducedMotion()
+  const [travel, setTravel] = useState(0)
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start end', 'end start'] })
+  const x = useTransform(scrollYProgress, [0, 1], [0, -travel])
+
+  useEffect(() => {
+    if (reduced) return
+    const row = track.current
+    const viewport = row.parentElement
+    const measure = () => setTravel(Math.max(0, row.scrollWidth - viewport.clientWidth))
+    const observer = new ResizeObserver(measure)
+    observer.observe(row)
+    observer.observe(viewport)
+    measure()
+    return () => observer.disconnect()
+  }, [reduced])
   return (
-    <div>
+    <div ref={section}>
       <div className="snake-header">
         <h2>{settings.technologiesTitle}</h2>
         <p>{settings.technologiesDescription}</p>
@@ -43,9 +57,10 @@ const Snake = () => {
     <div className="tech-snake">
         <motion.div
             className="tech-track"
-            style={{ x }}
+            ref={track}
+            style={{ x: reduced ? 0 : x }}
         >
-            {[...logos, ...logos, ...logos].map((item, index) => (
+            {(reduced ? logos : [...logos, ...logos, ...logos]).map((item, index) => (
                 <motion.div
                     key={index}
                     className={`tech-circle ${
@@ -56,14 +71,14 @@ const Snake = () => {
                             : ""
                     }`}
                     animate={{
-                        y: [0, -(5 + (index % 4) * 5), 0],
+                        y: inView && !reduced ? [0, -(5 + (index % 4) * 5), 0] : 0,
                     }}
                     transition={{
                         duration: 3 + (index % 3),
-                        repeat: Infinity,
+                        repeat: inView && !reduced ? Infinity : 0,
                         ease: "easeInOut",
                     }}
-                    whileHover={{
+                    whileHover={reduced ? undefined : {
                         scale: 1.1,
                     }}
                 >
