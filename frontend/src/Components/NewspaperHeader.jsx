@@ -23,7 +23,7 @@ export default function NewspaperHeader() {
         </div>
         <div className="news-masthead">
             <p className="news-subtitle">The Developer Portfolio • aswinraj.dev</p>
-            <h1>The Aswin Raj<span className="news-reader-only"> — MERN Stack Developer</span></h1>
+            <h1 className="news-wordmark">The Aswin Raj<span className="news-reader-only"> — MERN Stack Developer</span></h1>
             <p className="news-tagline">MERN Stack Developer — Projects, Experience &amp; Credentials</p>
         </div>
     </header>

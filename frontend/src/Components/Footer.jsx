@@ -8,7 +8,7 @@ export default function Footer({ sections }) {
     return <footer className="news-colophon">
         <div className="colophon-heading">
             <span className="news-label">Independent Developer Edition</span>
-            <a href="#home">THE ASWIN RAJ</a>
+            <a href="#home" className="news-wordmark">The Aswin Raj</a>
         </div>
         <div className="colophon-columns">
             <nav aria-label="Footer sections" className="tw-flex tw-flex-wrap tw-gap-3">
