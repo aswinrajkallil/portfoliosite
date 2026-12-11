@@ -1,51 +1,37 @@
 import { useState } from 'react'
 import { useSite } from '../data/useSite.js'
-import resume from '../assets/Aswinraj_resume.pdf'
-import Social from './Social.jsx'
+import { httpUrl } from '../lib/editorialRecord.js'
 
 export default function Hero() {
-    const { settings, profile } = useSite()
+    const { settings, profile, projects } = useSite()
     const [failedImage, setFailedImage] = useState('')
     const name = settings.heroTitle || profile.name
     const role = settings.heroSubtitle || profile.title
     const introduction = settings.heroDescription || profile.introduction || profile.about
     const image = profile.imageUrl && profile.imageUrl !== failedImage
-    async function downloadResume() {
-        const link = document.createElement("a");
-        const url = settings.resumeUrl || resume;
-        let blobUrl;
-        if (url !== resume) {
-          try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error('Download failed');
-            blobUrl = URL.createObjectURL(await response.blob());
-          } catch {
-            window.open(url, '_blank', 'noopener,noreferrer');
-            return;
-          }
-        }
-        link.href = blobUrl || resume;
-        link.download = "Aswin_Raj_Resume.pdf";
-        link.click();
-        if (blobUrl) setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-    }
+    const github = httpUrl(settings.socials.github)
 
-    return <div className={image ? 'news-hero with-portrait' : 'news-hero'}>
+    return <section id="about" className={image ? 'news-hero with-portrait' : 'news-hero'}>
         <div className="news-byline">
-            {role && <p className="news-label">{role}</p>}
+            <p className="news-greeting">Hello, I'm</p>
             {name && <h2>{name}</h2>}
-            {profile.location && <p className="news-location">{profile.location}</p>}
-        </div>
-        <div className="news-intro">
-            {settings.availability === true && <p className="news-available">Available for work</p>}
-            {introduction && <p>{introduction}</p>}
+            {role && <p className="news-label">{role}</p>}
+            {introduction && <p className="news-intro">{introduction}</p>}
             <div className="news-actions">
-                <a href="#contact">Let's connect</a>
-                <button type="button" onClick={downloadResume}>Download résumé</button>
+                {projects.some(project => project.published) && <a href="#projects">View Projects</a>}
+                <a href="#contact">Contact Me</a>
             </div>
-            <Social />
+            {(github || settings.email) && <div className="news-social">
+                {github && <a href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+                {settings.email && <a href={'mailto:' + settings.email}>Email</a>}
+            </div>}
+            {profile.location && <p className="news-location">{profile.location}</p>}
+            {settings.availability === true && <p className="news-available">Available for work</p>}
         </div>
-        {image && <figure><img src={profile.imageUrl} alt={profile.name || name || 'Portfolio portrait'}
-            onError={() => setFailedImage(profile.imageUrl)} /></figure>}
-    </div>
+        {image && <aside><figure>
+            <img src={profile.imageUrl} alt={profile.name || name || 'Portfolio portrait'}
+                onError={() => setFailedImage(profile.imageUrl)} />
+            <figcaption>Aswin Raj K C — Kozhikode, Kerala, India</figcaption>
+        </figure></aside>}
+    </section>
 }
