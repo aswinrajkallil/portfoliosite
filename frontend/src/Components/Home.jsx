@@ -44,7 +44,7 @@ export default function Home() {
             {hasSite && <div className="news-snake"><Snake /></div>}
             <Contact />
         </main>
-        {hasSite && <Footer />}
+        {hasSite && <Footer sections={sections} />}
         {selected && <RecordDialog kind={selection.kind} record={selected} onClose={() => setSelection(null)} />}
     </>
 }

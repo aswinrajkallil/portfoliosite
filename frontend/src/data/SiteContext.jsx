@@ -104,14 +104,13 @@ export function SiteProvider({ children }) {
     useEffect(() => {
         const original = document.title
         document.title = settings.seo.title || original
-        let meta
-        if (settings.seo.description) {
-            meta = document.createElement('meta')
-            meta.name = 'description'
-            meta.content = settings.seo.description
-            document.head.appendChild(meta)
+        const meta = document.querySelector('meta[name="description"]')
+        const originalDescription = meta?.content
+        if (meta && settings.seo.description) meta.content = settings.seo.description
+        return () => {
+            document.title = original
+            if (meta) meta.content = originalDescription
         }
-        return () => { document.title = original; meta?.remove() }
     }, [settings.seo])
     const value = useMemo(() => ({ site: { ...site, settings }, source, loading, error, refresh }), [site, settings, source, loading, error, refresh])
     return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>

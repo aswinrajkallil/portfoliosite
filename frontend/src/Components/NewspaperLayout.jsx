@@ -3,6 +3,7 @@ import Cursor from './Cursor.jsx'
 import Chatbot from './Chatbot.jsx'
 import { useSiteData } from '../data/useSite.js'
 import './NewspaperLayout.css'
+import './PublicUtilities.css'
 
 export default function NewspaperLayout({ children }) {
     const { source, loading, error, refresh } = useSiteData()
@@ -10,7 +11,6 @@ export default function NewspaperLayout({ children }) {
         <div className="App portfolio-public">
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,600&display=swap" />
             <Cursor />
-            {source !== 'none' && <Chatbot />}
             <a className="news-skip" href="#news-main">Skip to content</a>
             <div className="news-sheet">
                 <NewspaperHeader />
@@ -23,6 +23,7 @@ export default function NewspaperLayout({ children }) {
                 )}
                 {children}
             </div>
+            {source !== 'none' && <Chatbot />}
         </div>
     )
 }

@@ -5,11 +5,7 @@ import {
   useEffect,
 } from "react";
 import { post } from "../lib/api.js";
-import {
-  FaRobot,
-  FaTimes,
-  FaPaperPlane,
-} from "react-icons/fa";
+
 import "./Chatbot.css";
 
 function BotMessage({ text }) {
@@ -42,17 +38,24 @@ const Chatbot = () => {
   const [messages, setMessages] =
     useState([]);
 
-  const messagesEndRef = useRef(null);
-
+  const launcher = useRef(null)
+  const inputRef = useRef(null)
+  const log = useRef(null)
+  const pending = useRef(false)
+  const close = () => {
+    setOpen(false)
+    launcher.current?.focus({ preventScroll: true })
+  }
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }, [messages, loading]);
-
+    if (open) inputRef.current?.focus({ preventScroll: true })
+  }, [open])
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [messages, loading, open])
   const sendMessage = async (question = input) => {
-    if (!question.trim() || loading) return;
+    if (!question.trim() || pending.current) return;
 
+    pending.current = true;
     const currentMessage = question.trim();
 
     const userMessage = {
@@ -95,114 +98,51 @@ const Chatbot = () => {
         },
       ]);
     } finally {
+      pending.current = false;
       setLoading(false);
     }
   };
 
-  const handleKeyDown = (e) => {
-    if (
-      e.key === "Enter" &&
-      !e.shiftKey
-    ) {
-      e.preventDefault();
-      sendMessage();
-    }
-  };
+  if (chatConfig.enabled === false) return null
+  const greeting = chatConfig.greeting || settings.chatbotGreeting
+  return <>
+    <button type="button" className="press-launcher" ref={launcher} aria-expanded={open}
+      aria-controls={open ? 'press-chat' : undefined} aria-label={open ? 'Close chat' : 'Ask ' + assistantName}
+      onKeyDown={event => { if (open && event.key === 'Escape') close() }}
+      onClick={() => open ? close() : setOpen(true)}>
+      {open ? 'Close chat ×' : 'Ask ' + assistantName}
+    </button>
+    {open && <aside id="press-chat" className="press-chat chatbot-window" role="dialog" aria-labelledby="press-chat-title"
+      onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close() } }}>
+      <header className="tw-flex tw-items-center tw-justify-between tw-gap-3">
+        <div><h2 id="press-chat-title">{assistantName}</h2><span>{chatConfig.headerSubtitle || 'Portfolio Assistant'}</span></div>
+        <button type="button" aria-label="Close chat" onClick={close}>Close ×</button>
+      </header>
+      <div ref={log} className="press-log" role="log" aria-live="polite">
+        {greeting && <div className="press-reply"><BotMessage text={greeting} /></div>}
+        {messages.map((msg, index) => <div key={index} className={msg.sender === 'user' ? 'press-question' : 'press-reply'}
+          data-error={msg.error || undefined}>
+          <span className="press-byline">{msg.sender === 'user' ? 'You' : assistantName}</span>
+          {msg.sender === 'user' ? msg.text : <BotMessage text={msg.text} />}
+        </div>)}
+        {loading && <p role="status">Thinking…</p>}
+      </div>
+      <div className="press-controls">
+        {!messages.length && <div className="tw-flex tw-flex-wrap tw-gap-2">
+          {chatConfig.suggestedQuestions?.map(question => <button key={question} onClick={() => sendMessage(question)}>{question}</button>)}
+        </div>}
+        <form className="tw-flex tw-gap-2" onSubmit={event => { event.preventDefault(); sendMessage() }}>
+          <textarea ref={inputRef} aria-label="Chat message" rows={2} maxLength={500}
+            value={input} placeholder={chatConfig.inputPlaceholder || 'Ask a question…'}
+            onChange={event => setInput(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault(); sendMessage()
+            } }} />
+          <button type="submit" disabled={!input.trim() || loading}>Send</button>
+        </form>
+      </div>
+    </aside>}
+  </>
+}
 
-  if (chatConfig.enabled === false) return null;
-  return (
-    <>
-      <button
-        className="chatbot-toggle" aria-label={`Toggle ${assistantName} chat`} aria-expanded={open}
-        onClick={() =>
-          setOpen(!open)
-        }
-      >
-        {open ? (
-          <FaTimes />
-        ) : (
-          <FaRobot />
-        )}
-      </button>
-
-      {open && (
-        <div className="chatbot-window">
-          <div className="chatbot-header">
-            <h4>{assistantName}</h4>
-            <span>
-              {chatConfig.headerSubtitle || 'Portfolio Assistant'}
-            </span>
-          </div>
-
-          <div className="chatbot-messages">
-            {[{ sender: "bot", text: chatConfig.greeting || settings.chatbotGreeting }, ...messages].map(
-              (msg, index) => (
-                <div
-                  key={index}
-                  className={
-                    msg.sender ===
-                    "user"
-                      ? "user-message"
-                      : "bot-message"
-                  }
-                >
-                  {msg.sender ===
-                  "bot" ? (
-                    <BotMessage
-                      text={msg.text}
-                    />
-                  ) : (
-                    msg.text
-                  )}
-                </div>
-              )
-            )}
-
-            {!messages.length && chatConfig.suggestedQuestions?.map((question, index) => (
-              <button type="button" className="chatbot-question" key={index} onClick={() => sendMessage(question)}>{question}</button>
-            ))}
-            {loading && (
-              <div className="bot-message">
-                <div className="typing">
-                  Thinking...
-                </div>
-              </div>
-            )}
-
-            <div
-              ref={messagesEndRef}
-            />
-          </div>
-
-          <div className="chatbot-input">
-            <input
-              type="text"
-              aria-label="Chat message" maxLength={500} placeholder={chatConfig.inputPlaceholder || "Ask about Aswin..."}
-              value={input}
-              disabled={loading}
-              onChange={(e) =>
-                setInput(
-                  e.target.value
-                )
-              }
-              onKeyDown={
-                handleKeyDown
-              }
-            />
-
-            <button
-              aria-label="Send message" onClick={() => sendMessage()}
-              disabled={
-                loading
-              }
-            >
-              <FaPaperPlane />
-            </button>
-          </div>
-        </div>
-      )}
-    </>
-  );
-};
-
-export default Chatbot;
+export default Chatbot

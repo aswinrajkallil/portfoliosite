@@ -58,6 +58,7 @@ const Contact = () => {
       Object.keys(validationErrors).length > 0
     ) {
       setErrors(validationErrors);
+      form.current.elements.namedItem(Object.keys(validationErrors)[0])?.focus();
 
       setStatus({
         type: "error",
@@ -98,113 +99,32 @@ const Contact = () => {
     }
   };
 
-  return (
-    <section
-      id="contact"
-      className="contact-section"
-    >
-      <div className="contact-container">
-        <h2 className="section-title">{settings.contactTitle}</h2>
+  const fields = [
+    { name: 'name', label: 'Your name', placeholder: 'Full name', autoComplete: 'name' },
+    { name: 'email', label: 'Email address', placeholder: 'you@example.com', autoComplete: 'email' },
+    { name: 'message', label: 'Message', placeholder: 'Tell me about your project…' },
+  ]
+  return <section id="contact" className="dispatch-contact tw-grid tw-gap-8">
+    <header>
+      <h2>{settings.contactTitle || 'Contact'}</h2>
+      {settings.contactDescription && <p>{settings.contactDescription}</p>}
+      {settings.email && <a className="dispatch-email" href={'mailto:' + settings.email}>{settings.email}</a>}
+    </header>
+    <form ref={form} onSubmit={sendEmail} noValidate className="dispatch-form tw-grid tw-gap-4">
+      <input name="website" hidden aria-hidden="true" tabIndex={-1} autoComplete="off" defaultValue="" />
+      {fields.map(({ name, label, ...attributes }) => {
+        const props = { ...attributes, id: 'dispatch-' + name, name, required: true,
+          'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? 'error-' + name : undefined }
+        return <div className={'dispatch-field field-' + name} key={name}>
+          <label htmlFor={props.id}>{label}</label>
+          {name === 'message' ? <textarea {...props} rows={5} /> : <input {...props} type={name === 'email' ? 'email' : 'text'} />}
+          {errors[name] && <small id={'error-' + name}>{errors[name]}</small>}
+        </div>
+      })}
+      <button type="submit" disabled={loading}>{loading ? 'Sending message…' : 'Send message →'}</button>
+      <p className="dispatch-status" role="status">{status?.text}</p>
+    </form>
+  </section>
+}
 
-        <p className="section-description">{settings.contactDescription}</p>
-
-        <form
-          ref={form}
-          className="contact-form"
-          onSubmit={sendEmail}
-          noValidate
-        >
-          <input name="website" hidden aria-hidden="true" tabIndex={-1} autoComplete="off" defaultValue="" />
-          <div className="input-group">
-            <input
-              className={`form-input ${
-                errors.name ? "input-error" : ""
-              }`}
-              type="text"
-              name="name"
-              placeholder="Your Name"
-            />
-
-            {errors.name && (
-              <span className="field-error">
-                {errors.name}
-              </span>
-            )}
-          </div>
-
-          <div className="input-group">
-            <input
-              className={`form-input ${
-                errors.email
-                  ? "input-error"
-                  : ""
-              }`}
-              type="email"
-              name="email"
-              placeholder="Your Email"
-            />
-
-            {errors.email && (
-              <span className="field-error">
-                {errors.email}
-              </span>
-            )}
-          </div>
-
-          <div className="input-group">
-            <textarea
-              className={`form-textarea ${
-                errors.message
-                  ? "input-error"
-                  : ""
-              }`}
-              name="message"
-              rows="6"
-              placeholder="Tell me about your project..."
-            />
-
-            {errors.message && (
-              <span className="field-error">
-                {errors.message}
-              </span>
-            )}
-          </div>
-
-          <button
-            className="btn btn-primary"
-            type="submit"
-            disabled={loading}
-          >
-            {loading
-              ? "Sending Message..."
-              : "Send Message"}
-          </button>
-
-          {status && (
-            <div
-              className={`form-status ${status.type}`}
-            >
-              <div className="status-icon">
-                {status.type === "success"
-                  ? "✓"
-                  : "!"}
-              </div>
-
-              <div className="status-content">
-                <h4>
-                  {status.type === "success"
-                    ? "Message Delivered"
-                    : status.type === "waiting" ? "Sending Message..." : "Validation Error"}
-                </h4>
-
-                <p>{status.text}</p>
-              </div>
-            </div>
-          )}
-        </form>
-      </div>
-    </section>
-  );
-};
-
-export default Contact;
+export default Contact

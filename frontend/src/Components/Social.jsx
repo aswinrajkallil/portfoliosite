@@ -1,4 +1,5 @@
 import { useSite } from '../data/useSite.js'
+import { httpUrl } from '../lib/editorialRecord.js'
 import { FaLinkedin, FaGithub, FaInstagram } from 'react-icons/fa';
 import { MdEmail } from 'react-icons/md';
 
@@ -6,12 +7,12 @@ const Social = () => {
   const { settings } = useSite();
   return (
     <div className="social-section">
-    <h4 className="section-heading">{settings.connectTitle}</h4>
+    {settings.connectTitle && <h3 className="section-heading">{settings.connectTitle}</h3>}
 
     <div className="social-links">
-        {settings.socials.linkedin && <a
+        {httpUrl(settings.socials.linkedin) && <a
             className="social-link"
-            href={settings.socials.linkedin}
+            href={httpUrl(settings.socials.linkedin)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
@@ -19,9 +20,9 @@ const Social = () => {
             <FaLinkedin />
         </a>}
 
-        {settings.socials.github && <a
+        {httpUrl(settings.socials.github) && <a
             className="social-link"
-            href={settings.socials.github}
+            href={httpUrl(settings.socials.github)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
@@ -29,9 +30,9 @@ const Social = () => {
             <FaGithub />
         </a>}
 
-        {settings.socials.instagram && <a
+        {httpUrl(settings.socials.instagram) && <a
             className="social-link"
-            href={settings.socials.instagram}
+            href={httpUrl(settings.socials.instagram)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"

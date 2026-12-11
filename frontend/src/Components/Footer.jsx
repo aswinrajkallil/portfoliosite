@@ -1,50 +1,27 @@
 import { useSite } from '../data/useSite.js'
-import { FaGithub, FaLinkedin, FaInstagram } from "react-icons/fa";
-import "./Footer.css";
+import { httpUrl } from '../lib/editorialRecord.js'
+import './Footer.css'
 
-const Footer = () => {
-  const { settings } = useSite();
-  return (
-    <footer className="footer">
-      <div className="footer-content">
-
-        <h3 className="footer-logo">{settings.footerName}</h3>
-
-        <p className="footer-text">{settings.footerTagline}</p>
-
-        <div className="footer-socials">
-          {settings.socials.github && <a
-            href={settings.socials.github}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <FaGithub />
-          </a>}
-
-          {settings.socials.linkedin && <a
-            href={settings.socials.linkedin}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <FaLinkedin />
-          </a>}
-
-          {settings.socials.instagram && <a
-            href={settings.socials.instagram}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <FaInstagram />
-          </a>}
+export default function Footer({ sections }) {
+    const { settings } = useSite()
+    const channels = { github: 'GitHub', linkedin: 'LinkedIn', instagram: 'Instagram' }
+    return <footer className="news-colophon">
+        <div className="colophon-heading">
+            <span className="news-label">Independent Developer Edition</span>
+            <a href="#home">THE ASWIN RAJ</a>
         </div>
-
-        <div className="footer-line"></div>
-
-        <p className="footer-copy">{settings.copyrightText}</p>
-
-      </div>
+        <div className="colophon-columns">
+            <nav aria-label="Footer sections" className="tw-flex tw-flex-wrap tw-gap-3">
+                <a href="#home">Home</a>
+                {sections.map(({ id, label }) => <a key={id} href={'#' + id}>{label}</a>)}
+                <a href="#contact">Contact</a>
+            </nav>
+            <div className="colophon-address">
+                {settings.email && <a href={'mailto:' + settings.email}>{settings.email}</a>}
+                <div className="tw-flex tw-flex-wrap tw-gap-3">{Object.entries(channels).map(([key,label]) =>
+                    httpUrl(settings.socials[key]) && <a key={key} href={settings.socials[key]} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>
+            </div>
+        </div>
+        <div className="colophon-credit">{[settings.footerName, settings.footerTagline, settings.copyrightText].filter(Boolean).join(' · ')}</div>
     </footer>
-  );
-};
-
-export default Footer;
+}
