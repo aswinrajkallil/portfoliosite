@@ -6,17 +6,28 @@ import Projects from './Project.jsx'
 import Contact from './Contact.jsx'
 import Footer from './Footer.jsx'
 import RecordSection from './RecordSection.jsx'
+import RecordDialog from './RecordDialog.jsx'
+import { useState } from 'react'
 import './Home.css'
+import './EditorialSections.css'
 
 export default function Home() {
     const { source, site } = useSiteData()
+    const [selection, setSelection] = useState(null)
+    const selected = selection && site[selection.kind].find(record =>
+        (record._id || record.slug) === selection.id && (selection.kind !== 'projects' || record.published))
+    if (selection && !selected) setSelection(null)
+    function open(kind, record, trigger) {
+        trigger.focus({ preventScroll: true })
+        setSelection({ kind, id: record._id || record.slug })
+    }
     const hasSite = source !== 'none'
     const sections = [
-        { id: 'projects', label: 'Projects', visible: site.projects.some(p => p.published), body: <Projects /> },
-        { id: 'experience', label: 'Experience', visible: site.experience.length, body: <RecordSection kind="experience" /> },
+        { id: 'projects', label: 'Projects', visible: site.projects.some(p => p.published), body: <Projects open={open} /> },
+        { id: 'experience', label: 'Experience', visible: site.experience.length, body: <RecordSection open={open} kind="experience" /> },
         { id: 'skills', label: 'Skills', visible: site.skills.length, body: <TechStack /> },
-        { id: 'certificates', label: 'Certificates', visible: site.certificates.length, body: <RecordSection kind="certificates" /> },
-        { id: 'education', label: 'Education', visible: site.education.length, body: <RecordSection kind="education" /> },
+        { id: 'certificates', label: 'Certificates', visible: site.certificates.length, body: <RecordSection open={open} kind="certificates" /> },
+        { id: 'education', label: 'Education', visible: site.education.length, body: <RecordSection open={open} kind="education" /> },
     ].filter(section => section.visible)
 
     return <>
@@ -34,5 +45,6 @@ export default function Home() {
             <Contact />
         </main>
         {hasSite && <Footer />}
+        {selected && <RecordDialog kind={selection.kind} record={selected} onClose={() => setSelection(null)} />}
     </>
 }

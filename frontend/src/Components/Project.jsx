@@ -1,31 +1,31 @@
 import { useState } from 'react'
 import { useSite } from '../data/useSite.js'
 import { selectPublicProjects } from '../data/publicProjects.js'
+import { coverUrl } from '../lib/editorialRecord.js'
+import { ProjectLinks, ProjectMeta, RecordImage, Tags } from './EditorialRecord.jsx'
 
-const labels = { planned: 'Planned', 'in-progress': 'In Progress', completed: 'Completed' }
-
-function ProjectStory({ project, lead = false }) {
-    const [failedCover, setFailedCover] = useState('')
-    const cover = project.coverImage?.url
-    return <article className={lead ? 'news-lead-story' : 'news-archive-story'}>
-        {lead && <div className="news-cover">
-            {cover && cover !== failedCover && <img src={cover} alt="" onError={() => setFailedCover(cover)} />}
+function ProjectStory({ project, lead, open }) {
+    const cover = coverUrl(project)
+    return <article className={lead ? 'news-lead-story' : 'edition-story'}>
+        {lead ? <div className="news-cover">
+            <RecordImage src={cover} alt="" />
             <span className="news-cover-label">{project.featured ? 'Featured project' : 'Selected project'}</span>
             <strong aria-hidden="true">{project.title}</strong>
-        </div>}
+        </div> : <RecordImage src={cover} alt="" className="edition-archive-image" />}
         <div className="news-story-copy">
-            <p className="news-label">{[project.category, project.phase, labels[project.status]].filter(Boolean).join(' · ')}</p>
+            <ProjectMeta project={project} />
             <h3>{project.title}</h3>
-            <p>{project.summary || project.description}</p>
+            {(project.summary || project.description) && <p>{project.summary || project.description}</p>}
+            <Tags values={project.techStack} />
             <div className="news-story-links">
-                {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">Live site ↗</a>}
-                {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer">Source code ↗</a>}
+                <button type="button" onClick={event => open('projects', project, event.currentTarget)} aria-label={'Read details for ' + project.title}>Read details</button>
+                <ProjectLinks project={project} />
             </div>
         </div>
     </article>
 }
 
-export default function Projects() {
+export default function Projects({ open }) {
     const { settings, projects } = useSite()
     const { lead, archive } = selectPublicProjects(projects)
     const [expanded, setExpanded] = useState(false)
@@ -33,12 +33,15 @@ export default function Projects() {
     return <>
         <h2 className="news-section-title">{settings.roadmapTitle || 'Projects'}</h2>
         {settings.roadmapDescription && <p className="news-deck">{settings.roadmapDescription}</p>}
-        <ProjectStory key={lead._id || lead.slug} project={lead} lead />
-        {archive.length > 0 && <div className="news-columns news-archive">
-            {(expanded ? archive : archive.slice(0, 3)).map(project =>
-                <ProjectStory key={project._id || project.slug} project={project} />)}
-        </div>}
-        {archive.length > 3 && <button className="news-expand" type="button" aria-expanded={expanded}
+        <ProjectStory project={lead} lead open={open} />
+        {archive.length > 0 && <>
+            <h3 className="edition-archive-title">Project archive</h3>
+            <div className="edition-archive" id="project-archive">
+                {(expanded ? archive : archive.slice(0, 3)).map(project =>
+                    <ProjectStory key={project._id || project.slug} project={project} open={open} />)}
+            </div>
+        </>}
+        {archive.length > 3 && <button className="news-expand" type="button" aria-controls="project-archive" aria-expanded={expanded}
             onClick={() => setExpanded(value => !value)}>{expanded ? 'Show less' : 'View more projects'}</button>}
     </>
 }

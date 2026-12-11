@@ -1,0 +1,40 @@
+.portfolio-public .news-section .news-lead-story {border:0; border-block:2px solid; padding:24px 0; gap:clamp(20px,4vw,64px); background:transparent;}
+.portfolio-public .news-lead-story h3 {font-size:clamp(2rem,4vw,4.25rem); line-height:1.06; letter-spacing:-.04em;}
+.portfolio-public .news-lead-story .news-cover img {opacity:.65;}
+.portfolio-public .news-cover:has(img) strong, .portfolio-public .news-cover:has(img) .news-cover-label {background:var(--news-ink); align-self:start; padding:4px 8px;}
+.portfolio-public .edition-tags {display:flex; gap:6px; flex-wrap:wrap; margin:14px 0; padding:0; list-style:none;}
+.portfolio-public .edition-tags li {font:500 .72rem/1.5 var(--news-mono); padding:3px 8px; border:1px solid var(--news-rule);}
+.portfolio-public .news-story-links {align-items:center;}
+.portfolio-public .news-story-links button, .portfolio-public .edition-career button {
+    font:600 .78rem/1.5 var(--news-mono); cursor:pointer; border:0; padding:8px 0; background:none; color:var(--news-accent); text-decoration:underline; text-underline-offset:4px;
+}
+.portfolio-public .news-section .edition-archive-title {font:italic 600 1.45rem/1.2 var(--news-serif); margin:28px 0 12px;}
+.portfolio-public .edition-archive {display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); column-gap:clamp(20px,4vw,56px);}
+.portfolio-public .edition-story {padding:20px 0; border-top:1px solid var(--news-rule);}
+.portfolio-public .edition-story:first-child {grid-row:span 2; border-right:1px solid var(--news-rule); padding-right:clamp(20px,3vw,40px);}
+.portfolio-public .edition-story:first-child h3 {font-size:clamp(2rem,3.2vw,3.5rem);}
+.portfolio-public .edition-archive-image {width:100%; aspect-ratio:16/8; object-fit:cover; margin-bottom:16px;}
+.portfolio-public .edition-register article {border-top:1px solid var(--news-rule); padding:20px 0;}
+.portfolio-public .edition-experience {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 4%;}
+.portfolio-public .edition-career p, .portfolio-public .edition-academic p, .portfolio-public .edition-credential p {max-width:68ch;}
+.portfolio-public .edition-career .news-label {margin:8px 0;}
+.portfolio-public .edition-date, .portfolio-public .edition-credential-meta {font:500 .78rem/1.65 var(--news-mono); color:var(--news-ink-muted);}
+.portfolio-public .edition-academic, .portfolio-public .edition-credential {display:grid; align-items:baseline; gap:16px 32px; grid-template-columns:minmax(0,1fr) auto;}
+.portfolio-public .edition-credential.with-image {align-items:center; grid-template-columns:minmax(96px,.35fr) minmax(0,1fr) minmax(130px,.4fr);}
+.portfolio-public .edition-thumbnail {width:100%; aspect-ratio:16/11; background:var(--news-paper-light); padding:6px; border:1px solid var(--news-rule); cursor:zoom-in;}
+.portfolio-public .edition-thumbnail img {width:100%; height:100%; object-fit:contain;}
+.portfolio-public .edition-credential-meta a {display:inline-block; text-decoration:underline; padding:6px 0;}
+.portfolio-public .edition-dialog {position:fixed; inset:0; margin:auto; width:min(760px,calc(100% - 32px)); max-height:86vh; max-height:86dvh; overflow:auto; overscroll-behavior:contain; border:2px solid var(--news-ink); padding:0; background:var(--news-paper); color:var(--news-ink); overflow-wrap:anywhere; box-shadow:6px 6px var(--news-ink);}
+.portfolio-public .edition-dialog::backdrop {background:rgb(20 20 19 / 76%);}
+.portfolio-public .edition-dialog-paper {padding:clamp(16px,4vw,40px);}
+.portfolio-public .edition-dialog-paper header {display:flex; align-items:center; justify-content:space-between; border-bottom:3px double; padding-bottom:12px;}
+.portfolio-public .edition-dialog-paper button {background:var(--news-ink); color:var(--news-paper); border:0; padding:10px 16px; font:600 .8rem var(--news-mono); cursor:pointer;}
+.portfolio-public .edition-dialog h2 {font:900 clamp(1.8rem,4vw,3.8rem)/1.1 var(--news-serif); margin:20px 0 10px;}
+.portfolio-public .edition-dialog p {white-space:pre-line; margin:10px 0;}
+.portfolio-public .edition-large-image {width:100%; height:min(48vh,420px); object-fit:contain; background:var(--news-paper-light); margin:16px 0;}
+@media (max-width:720px) {
+    .portfolio-public .edition-archive, .portfolio-public .edition-experience,
+    .portfolio-public .edition-academic, .portfolio-public .edition-credential, .portfolio-public .edition-credential.with-image {grid-template-columns:minmax(0,1fr);}
+    .portfolio-public .edition-story:first-child {grid-row:auto; border-right:0; padding-right:0;}
+    .portfolio-public .edition-thumbnail {max-width:240px;}
+}
