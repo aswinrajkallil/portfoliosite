@@ -1,6 +1,6 @@
 # Portfolio administration
 
-Open https://aswinraj.dev/aswin and sign in with your admin email and password. The frontend verifies the session with the API after login. The browser sends the HTTP-only session cookie on subsequent admin requests. Use **Sign out** on a shared device.
+Open https://www.aswinraj.dev/admin/aswin and sign in with your admin email and password. The frontend verifies the session with the API after login. The browser sends the HTTP-only session cookie on subsequent admin requests. Use **Sign out** on a shared device.
 
 ## First admin
 
@@ -70,4 +70,4 @@ Admin login does not work on Vercel preview URLs with this configuration. Use th
 
 Vercel builds the homepage, sharing metadata, structured data, and sitemap from the public `/api/site` response. Trigger a new frontend deployment after publishing, renaming, or unpublishing content so the HTML served without JavaScript stays current. The interactive site still refreshes from the API. A production build needs network access to the configured public API. For an offline build, set `PUBLIC_SITE_SNAPSHOT` to the local path of a recent export of that public endpoint.
 
-Add both `aswinraj.dev` and `www.aswinraj.dev` to the frontend Vercel project and verify DNS and TLS for both. Vercel provides the HTTP-to-HTTPS redirect. The project config redirects www to the canonical apex domain. For Google Search Console, verify the domain through DNS or put the URL-prefix verification meta tag at the marked location in `frontend/index.html`. Submit `https://aswinraj.dev/sitemap.xml` after deployment.
+Add both `aswinraj.dev` and `www.aswinraj.dev` to the frontend Vercel project and verify DNS and TLS for both. Vercel provides the HTTP-to-HTTPS redirect. Vercel manages the primary-domain redirect. Avoid adding an opposing host redirect in the project config. For Google Search Console, verify the domain through DNS or put the URL-prefix verification meta tag at the marked location in `frontend/index.html`. Submit `https://aswinraj.dev/sitemap.xml` after deployment.

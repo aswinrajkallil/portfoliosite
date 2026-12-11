@@ -1,17 +1,21 @@
 {
   "rewrites": [
     {
-      "source": "/aswin",
+      "source": "/admin/aswin",
       "destination": "/admin-shell.html"
     },
     {
-      "source": "/aswin/:path*",
+      "source": "/admin/aswin/:path*",
       "destination": "/admin-shell.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/aswin",
+      "source": "/admin/aswin",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -20,7 +24,7 @@
       ]
     },
     {
-      "source": "/aswin/:path*",
+      "source": "/admin/aswin/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -45,19 +49,6 @@
           "value": "noindex"
         }
       ]
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.aswinraj.dev"
-        }
-      ],
-      "destination": "https://aswinraj.dev/:path*",
-      "permanent": true
     }
   ]
 }

@@ -28,8 +28,8 @@ try {
     const css = await readFile('dist'+styleTag[1],'utf8')
     const homepage = template.replace(styleTag[0],()=>'<style>'+css+'</style>')
     await writeFile('dist/index.html',replaceHead(homepage,head).replace('<div id="root"></div>',()=>'<div id="root">'+markup+'</div>'+state))
-    const privateHead = (title,path,description)=>'<title>'+title+'</title><meta name="description" content="'+description+'"><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="https://aswinraj.dev/'+path+'">'
-    await writeFile('dist/admin-shell.html',replaceHead(template,privateHead('Portfolio administration | Aswin Raj','aswin','Administration for the portfolio of Aswin Raj.')))
+    const privateHead = (title,path,description)=>'<title>'+title+'</title><meta name="description" content="'+description+'"><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="https://www.aswinraj.dev/'+path+'">'
+    await writeFile('dist/admin-shell.html',replaceHead(template,privateHead('Portfolio administration | Aswin Raj','admin/aswin','Administration for the portfolio of Aswin Raj.')))
     await writeFile('dist/404.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Aswin Raj</title><meta name="robots" content="noindex"></head><body><main><h1>Page not found</h1><a href="/">Return to the portfolio</a></main></body></html>')
     const timestamps = [site.profile,site.settings,...['projects','skills','experience','education','certificates'].flatMap(k=>site[k])].map(r=>Date.parse(r.updatedAt)).filter(Number.isFinite)
     const sitemap = await readFile('public/sitemap.xml','utf8')

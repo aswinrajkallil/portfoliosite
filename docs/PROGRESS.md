@@ -2,7 +2,7 @@
 
 ## Phase 3 — Frontend foundation
 
-- Added lazy `/aswin` admin routing with route-specific noindex metadata and a Vercel SPA fallback.
+- Added lazy `/admin/aswin` admin routing with route-specific noindex metadata and a Vercel SPA fallback.
 - Added the shared API client, cached `/api/site` data provider, and verbatim frontend fallback content.
 - Kept public components unwired to the data layer for Phase 4.
 
@@ -32,5 +32,5 @@ Reviewed frontend imports and storage, improved keyboard focus and admin control
 
 ## Phase 10 — Jarvis configuration
 
-The Chatbot section at `/aswin/chatbot` controls widget copy, suggested questions, knowledge sources, behaviour and provider parameters. Draft tests use the same prompt builder as live chat. The public site receives only widget fields and contacts OpenRouter only when someone sends a message. Existing settings greetings remain the fallback until a chatbot greeting is saved.
+The Chatbot section at `/admin/aswin/chatbot` controls widget copy, suggested questions, knowledge sources, behaviour and provider parameters. Draft tests use the same prompt builder as live chat. The public site receives only widget fields and contacts OpenRouter only when someone sends a message. Existing settings greetings remain the fallback until a chatbot greeting is saved.
 

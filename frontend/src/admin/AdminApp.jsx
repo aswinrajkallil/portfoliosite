@@ -13,7 +13,7 @@ import './admin.css'
 const collections=['projects','skills','experience','education','certificates','messages','profile']
 const sections=['overview',...collections,'settings','chatbot']
 const label=s=>s[0].toUpperCase()+s.slice(1)
-const url=s=>s==='overview'?'/aswin':'/aswin/'+s
+const url=s=>s==='overview'?'/admin/aswin':'/admin/aswin/'+s
 function Shell({email,logout,notify}){
   const [path,setPath]=useState(location.pathname),[drawer,setDrawer]=useState(false)
   const [cards,setCards]=useState({}),[health,setHealth]=useState('checking')

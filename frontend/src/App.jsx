@@ -6,7 +6,7 @@ import { SiteProvider } from './data/SiteContext.jsx'
 
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
 
-const isAdminRoute = /^\/aswin(?:\/|$)/.test(window.location.pathname)
+const isAdminRoute = /^\/admin\/aswin(?:\/|$)/.test(window.location.pathname)
 
 function AdminRoute() {
     useEffect(() => {
