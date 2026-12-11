@@ -1,11 +1,12 @@
 import { useState } from 'react'
 
+import { optimizedImage } from '../lib/seo.js'
 import { httpUrl } from '../lib/editorialRecord.js'
 
 export function RecordImage({ src, alt, onLoad, className }) {
     const [failed, setFailed] = useState('')
     if (!src || failed === src) return null
-    return <img className={className} src={src} alt={alt} loading="lazy"
+    return <img className={className} src={optimizedImage(src,className === 'edition-large-image' ? 1600 : 960)} alt={alt} loading="lazy"
         onLoad={onLoad} onError={() => setFailed(src)} />
 }
 

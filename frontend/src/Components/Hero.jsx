@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSite } from '../data/useSite.js'
+import { optimizedImage } from '../lib/seo.js'
 import { httpUrl } from '../lib/editorialRecord.js'
 
 export default function Hero() {
@@ -29,7 +30,7 @@ export default function Hero() {
             {settings.availability === true && <p className="news-available">Available for work</p>}
         </div>
         {image && <aside><figure>
-            <img src={profile.imageUrl} alt={profile.name || name || 'Portfolio portrait'}
+            <img src={optimizedImage(profile.imageUrl,800)} width={400} height={500} fetchPriority="high" alt={(profile.name || name) + ", MERN stack developer in Kozhikode"}
                 onError={() => setFailedImage(profile.imageUrl)} />
             <figcaption>Aswin Raj K C — Kozhikode, Kerala, India</figcaption>
         </figure></aside>}

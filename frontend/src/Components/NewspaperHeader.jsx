@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useSite } from '../data/useSite.js'
 import { httpUrl } from '../lib/editorialRecord.js'
 import resume from '../assets/Aswinraj_resume.pdf'
@@ -8,17 +8,22 @@ const publicationDate = new Intl.DateTimeFormat('en-IN', {
 })
 const numerals = { home: 'I', projects: 'II', experience: 'III', skills: 'IV', certificates: 'V', education: 'VI', contact: 'VII' }
 
+const subscribeToEdition = () => () => {}
+const today = () => publicationDate.format(new Date())
+const printedDate = () => typeof document === 'undefined' ? today() : document.querySelector('.news-meta time')?.textContent || today()
+
 export default function NewspaperHeader() {
     const { settings } = useSite()
+    const date = useSyncExternalStore(subscribeToEdition,today,printedDate)
     return <header className="news-header" id="home">
         <div className="news-meta">
             <span>Kozhikode, Kerala • Edition 2026</span>
-            <time>{publicationDate.format(new Date())}</time>
+            <time>{date}</time>
             {settings.availability === true && <span><i aria-hidden="true" />Available for work</span>}
         </div>
         <div className="news-masthead">
             <p className="news-subtitle">The Developer Portfolio • aswinraj.dev</p>
-            <h1>The Aswin Raj</h1>
+            <h1>The Aswin Raj<span className="news-reader-only"> — MERN Stack Developer</span></h1>
             <p className="news-tagline">MERN Stack Developer — Projects, Experience &amp; Credentials</p>
         </div>
     </header>

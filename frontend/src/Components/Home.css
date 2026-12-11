@@ -14,15 +14,6 @@
 .portfolio-public{min-height:100vh}
 .portfolio-public img,.portfolio-public video,.portfolio-public svg{max-width:100%;height:auto;display:block}
 .portfolio-public .container{max-width:var(--site-max-width);margin:0 auto;padding:0 var(--container-padding);width:100%}
-.portfolio-public .hero-section{
-    margin: clamp(1.5rem,4vw,3rem) auto;
-    padding: 0 var(--container-padding);
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--gap);
-    align-items: start;
-}
-.portfolio-public .hero-content,
 .portfolio-public .social-section,
 .portfolio-public .tech-stack-section,
 .portfolio-public .location-card,
@@ -33,7 +24,6 @@
     border-radius: var(--radius);
     transition: all 0.28s ease;
 }
-.portfolio-public .hero-content:hover,
 .portfolio-public .project-card:hover,
 .portfolio-public .social-section:hover,
 .portfolio-public .tech-stack-section:hover,
@@ -44,29 +34,6 @@
     background: var(--card-hover);
 }
 /* here content */
-.portfolio-public .hero-content {
-    padding: clamp(1.25rem, 3.5vw, 3rem);
-}
-.portfolio-public .availability-badge {
-    display: inline-block;
-    padding: 0.6rem 1rem;
-    border-radius: 999px;
-    background: rgba(22, 163, 74, 0.12);
-    color: #22c55e;
-    font-size: var(--fs-sm);
-}
-.portfolio-public .hero-title {
-    font-size: var(--fs-hero);
-    margin-top: 1.25rem;
-    line-height: 1.05;
-    font-weight: 800;
-    max-width: 65ch;
-}
-.portfolio-public .hero-subtitle {
-    margin-top: 0.75rem;
-    color: var(--accent);
-    font-size: clamp(1rem, 2.4vw, 2rem);
-}
 .portfolio-public .hero-description {
     margin-top: 1.25rem;
     color: var(--text-secondary);
@@ -134,7 +101,6 @@
     .portfolio-public .projects-grid{grid-template-columns:repeat(2,minmax(220px,1fr));}
 }
 @media (min-width: 768px){
-    .portfolio-public .hero-section{grid-template-columns:2fr 1fr;gap:var(--gap)}
     .portfolio-public .projects-grid{grid-template-columns:repeat(2,minmax(280px,1fr))}
     .portfolio-public .social-links{justify-content:center}
 }
@@ -142,7 +108,6 @@
     .portfolio-public .projects-grid{grid-template-columns:repeat(3,minmax(300px,1fr))}
 }
 @media (min-width: 1440px){
-    .portfolio-public .hero-content{padding:3rem}
 }
 /* snake animation */
 .portfolio-public .tech-snake-section {

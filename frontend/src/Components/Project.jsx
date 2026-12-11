@@ -8,10 +8,10 @@ function ProjectStory({ project, lead, open }) {
     const cover = coverUrl(project)
     return <article className={lead ? 'news-lead-story' : 'edition-story'}>
         {lead ? <div className="news-cover">
-            <RecordImage src={cover} alt="" />
+            <RecordImage src={cover} alt={project.title + ' project cover'} />
             <span className="news-cover-label">{project.featured ? 'Featured project' : 'Selected project'}</span>
             <strong aria-hidden="true">{project.title}</strong>
-        </div> : <RecordImage src={cover} alt="" className="edition-archive-image" />}
+        </div> : <RecordImage src={cover} alt={project.title + ' project cover'} className="edition-archive-image" />}
         <div className="news-story-copy">
             <ProjectMeta project={project} />
             <h3>{project.title}</h3>

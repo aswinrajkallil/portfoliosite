@@ -143,3 +143,5 @@
     .portfolio-public .news-sheet::before, .portfolio-public .news-navigation, .portfolio-public .press-launcher,
     .portfolio-public .chatbot-window, .portfolio-public .custom-cursor {display:none;}
 }
+
+.portfolio-public .news-reader-only {position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}

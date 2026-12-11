@@ -65,3 +65,9 @@ Render supplies the listening port via `PORT`. Use `npm start` to launch the API
 Use `frontend/` as the Vercel project root, `npm run build` as the build command, and `dist` as the output directory. Connect `aswinraj.dev` and configure `VITE_API_URL=https://api.aswinraj.dev` before building. Vite embeds that public URL at build time. Keep backend credentials on Render.
 
 Admin login does not work on Vercel preview URLs with this configuration. Use the production frontend domain for deployed admin access. If an uploaded résumé PDF does not open, check Cloudinary's PDF delivery setting and confirm that the saved URL opens directly.
+
+### Search indexing and public content updates
+
+Vercel builds the homepage, sharing metadata, structured data, and sitemap from the public `/api/site` response. Trigger a new frontend deployment after publishing, renaming, or unpublishing content so the HTML served without JavaScript stays current. The interactive site still refreshes from the API. A production build needs network access to the configured public API. For an offline build, set `PUBLIC_SITE_SNAPSHOT` to the local path of a recent export of that public endpoint.
+
+Add both `aswinraj.dev` and `www.aswinraj.dev` to the frontend Vercel project and verify DNS and TLS for both. Vercel provides the HTTP-to-HTTPS redirect. The project config redirects www to the canonical apex domain. For Google Search Console, verify the domain through DNS or put the URL-prefix verification meta tag at the marked location in `frontend/index.html`. Submit `https://aswinraj.dev/sitemap.xml` after deployment.

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSite } from '../data/useSite.js'
+import { optimizedImage } from '../lib/seo.js'
 import { coverUrl, dateRange, recordDate } from '../lib/editorialRecord.js'
 import { ExternalLink } from './EditorialRecord.jsx'
 
@@ -28,7 +29,7 @@ function Certificate({ record, open }) {
     return <article className={'edition-credential' + (hasImage ? ' with-image' : '')}>
         {hasImage && <button type="button" className="edition-thumbnail" disabled={loaded !== src}
             aria-label={'Enlarge ' + record.title} onClick={event => open('certificates', record, event.currentTarget)}>
-            <img src={src} alt={record.title + ' certificate'} loading="lazy"
+            <img src={optimizedImage(src,400)} width={320} height={240} alt={record.title + ' certificate'} loading="lazy"
                 onLoad={() => setLoaded(src)} onError={() => setFailed(src)} />
         </button>}
         <div><h3>{record.title}</h3>

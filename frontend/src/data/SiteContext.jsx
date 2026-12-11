@@ -52,6 +52,11 @@ function warmServer() {
 
 export function SiteProvider({ children }) {
     const [snapshot, setSnapshot] = useState(() => {
+        const edition = document.getElementById('public-edition')
+        if (edition) {
+            const site = JSON.parse(edition.textContent)
+            if (isSitePayload(site)) return {site,source:'snapshot'}
+        }
         const cached = readCache()
         return cached ? { site: cached, source: 'cache' } : { site: emptySite, source: 'none' }
     })
@@ -101,17 +106,6 @@ export function SiteProvider({ children }) {
         socials: site.settings.socials || {},
         seo: site.settings.seo || {},
     }), [site.settings])
-    useEffect(() => {
-        const original = document.title
-        document.title = settings.seo.title || original
-        const meta = document.querySelector('meta[name="description"]')
-        const originalDescription = meta?.content
-        if (meta && settings.seo.description) meta.content = settings.seo.description
-        return () => {
-            document.title = original
-            if (meta) meta.content = originalDescription
-        }
-    }, [settings.seo])
     const value = useMemo(() => ({ site: { ...site, settings }, source, loading, error, refresh }), [site, settings, source, loading, error, refresh])
     return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>
 }

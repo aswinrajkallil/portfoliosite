@@ -19,7 +19,7 @@ export default function Footer({ sections }) {
             <div className="colophon-address">
                 {settings.email && <a href={'mailto:' + settings.email}>{settings.email}</a>}
                 <div className="tw-flex tw-flex-wrap tw-gap-3">{Object.entries(channels).map(([key,label]) =>
-                    httpUrl(settings.socials[key]) && <a key={key} href={settings.socials[key]} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>
+                    httpUrl(settings.socials[key]) && <a key={key} href={settings.socials[key]} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>
             </div>
         </div>
         <div className="colophon-credit">{[settings.footerName, settings.footerTagline, settings.copyrightText].filter(Boolean).join(' · ')}</div>
