@@ -1,5 +1,5 @@
 export const origin = 'https://aswinraj.dev'
-export const title = 'Aswin Raj | MERN Stack Developer, Kerala, India'
+export const title = 'Aswin Raj K C | MERN Stack Developer, Kerala, India'
 export function optimizedImage(url, width) {
     // Serve the local WebP only while the admin-selected Cloudinary asset matches.
     if (url === 'https://res.cloudinary.com/k4psbsqi/image/upload/v1797007598/portfolio/profile/buolnqnpssfqyxbmnf4h.jpg' && width === 800) return '/portrait-v1797007598.webp'

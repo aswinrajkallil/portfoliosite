@@ -388,3 +388,19 @@ describe('chat controllers without HTTP transport', () => {
     expect(res.json).toHaveBeenCalledWith({reply:'Reply'})
   })
 })
+
+describe('crawler directives', () => {
+  it('excludes API responses, errors, preflights and admin paths', async () => {
+    for (const path of ['/api/health', '/api/site', '/api/missing', '/admin/', '/admin/aswin', '/aswin']) {
+      await request(app).get(path).expect('X-Robots-Tag', 'noindex, nofollow')
+    }
+    await request(app).options('/api/chat').expect('X-Robots-Tag', 'noindex, nofollow')
+  })
+
+  it('disallows crawling the API host', async () => {
+    await request(app).get('/robots.txt')
+      .expect('Content-Type', /text\/plain/)
+      .expect('X-Robots-Tag', 'noindex, nofollow')
+      .expect(200, 'User-agent: *\nDisallow: /\n')
+  })
+})

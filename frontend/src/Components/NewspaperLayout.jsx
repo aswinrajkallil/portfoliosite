@@ -24,7 +24,7 @@ export default function NewspaperLayout({ children }) {
                 )}
                 {children}
             </div>
-            {source !== 'none' && <Chatbot />}
+            {(source === 'api' || source === 'cache') && <div data-nosnippet=""><Chatbot /></div>}
         </div>
     )
 }

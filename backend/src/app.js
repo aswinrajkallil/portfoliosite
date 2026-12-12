@@ -1,3 +1,4 @@
+import {noIndex,denyCrawling} from './middleware/robots.js'
 import express from 'express'
 import mongoose from 'mongoose'
 import helmet from 'helmet'
@@ -16,7 +17,9 @@ import {requestLogger} from './logger.js'
 export function createApp(){
  const config=environment(),app=express()
  app.set('trust proxy',1)
+ app.use(['/api','/admin','/aswin','/robots.txt'],noIndex)
  app.use(requestLogger,helmet(),cors({origin:config.origins,credentials:true}),express.json({limit:'128kb'}))
+ app.get('/robots.txt',denyCrawling)
  app.get('/api/health',(req,res)=>res.json({status:'ok',service:'portfolio-backend'}))
  app.get('/health',(req,res)=>{
   const ready=mongoose.connection.readyState===1

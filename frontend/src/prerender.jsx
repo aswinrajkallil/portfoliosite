@@ -12,13 +12,10 @@ const safeJson = value => JSON.stringify(value).replace(/</g, '\\u003c')
 export function renderSite(site) {
     const settings = site.settings
     const profile = site.profile
-    const description = (settings.heroDescription || profile.introduction || profile.about).trim().split(/\n/)[0]
+    const description = (settings.heroDescription || profile.introduction || (profile.about || '')).trim() || profile.name
     const person = {
-        '@type':'Person', '@id':url+'#person', name:profile.name, jobTitle:'MERN Stack Developer', url,
-        image:profile.imageUrl || undefined,
-        sameAs:[settings.socials.github, settings.socials.linkedin].map(httpUrl).filter(Boolean),
-        address:{'@type':'PostalAddress',addressLocality:'Kozhikode',addressRegion:'Kerala',addressCountry:'IN'},
-        alumniOf:{'@type':'CollegeOrUniversity',name:'University of Calicut'},
+        '@type':'Person', '@id':url+'#person', name:profile.name, url,
+        sameAs:[settings.socials.github, settings.socials.linkedin, settings.socials.instagram].map(httpUrl).filter(Boolean),
     }
     const website = {'@type':'WebSite','@id':url+'#website',url,name:'Aswin Raj',publisher:{'@id':person['@id']}}
     const graph = [person, website, ...site.projects.map(project => ({
