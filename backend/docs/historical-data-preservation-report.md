@@ -1,0 +1,7 @@
+# Historical preservation
+
+The framework inventories every supplied ID, including historical Profile and non-active Settings rows. It never reassigns an ID, deletes a duplicate, chooses a timestamp tie or writes canonical values back. The original protected snapshot is authoritative for restoration. Only the observed legacy-selected profile determines the before-view. With one profile selection is unambiguous. With multiple profiles supply activeProfileId from an approved snapshot observation.
+
+Date inspection covers createdAt, updatedAt, startDate, endDate, completionDate, issueDate and expiryDate across supplied records. Valid JS Date values, validated calendar dates and UTC ISO date-times with up to millisecond precision pass. Other representations, explicit blank/null values and invalid dates retain their exact input in quarantine. This conservative policy can flag recoverable offsets or historical display strings for manual interpretation.
+
+The older scripts/migrateFields.js conversion used onError:null. Its string conversion now retains the source field on conversion error; its string-type filter excludes BSON null. That CLI remains a separate legacy migration with different acceptance semantics from the shadow date policy. Do not use it to apply this plan. The conversion expression was inspected using an injected fake collection. Neither that test nor the framework executed a database operation.

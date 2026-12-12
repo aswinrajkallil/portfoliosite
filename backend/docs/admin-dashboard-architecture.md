@@ -1,0 +1,7 @@
+# Dashboard query design
+
+The authenticated V2 endpoint calls services/adminStats.js dashboard(). One MongoDB $group computes total projects and the subset with published exactly true. Draft is the difference, including projects with missing publication flag. Seven countDocuments queries run alongside it for skills, experience, education, certificates, messages with read other than true, pending registry rows, and registry rows matching at least one of hold=true, state=unknown or uploadStatus=uncertain. The last metric counts each matching row once. These media metrics can overlap and describe persisted registry state, not a fresh provider scan.
+
+No row payloads, message text, email addresses, project galleries or actor IDs are sent to the client. The current frontend still issues its old collection reads. Only a V2 consumer realizes this transfer reduction. Counts are not a database-wide snapshot and the project grouping may scan the collection. Availability of a complete record of recent actions has not been established, so there is no recent-activity metric.
+
+No indexes were added or initialized. On an authorized restored deployment compare explain plans and sizes for unread access, media state/hold filters and published/order/_id sorts. A dashboard-specific index on every field would impose unnecessary write cost for a small portfolio. Review latency and response size with a representative snapshot before a production rollout.

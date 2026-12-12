@@ -1,0 +1,7 @@
+# Coordinated V2 ordering
+
+GET /api/v2/admin/R/order returns the complete ordered ID list and a SHA-256 revision over the ordered tuples of _id, order and __v. POST requires the observed revision and a complete unique permutation. The Phase 3 transaction service recomputes the revision inside its transaction, verifies membership, then writes consecutive ranks 0…n−1 across every member and increments each version. Cache invalidation occurs only after transaction completion. Re-read the snapshot for the next operation.
+
+With stable membership and transaction-capable MongoDB, competing batch writers touch every document. A committed change causes a retried stale transaction to return 409, including when the apparent ID order has returned to its previous sequence but document versions advanced. Invalid IDs, repeats and omitted members return 400. Unsupported resource paths do not reach the service. The existing 128 KiB request limit bounds the supported batch size.
+
+The HTTP regression sends two batch requests with one revision. The transaction-boundary double serializes commits, producing one success and one 409 with unique final ranks. This does not verify driver retries or topology in deployment. Test on an isolated replica set before release. Independent inserts, deletes, and legacy or generic CRUD writes to order do not participate in a collection-level membership lock. A batch cannot guarantee permanent rank uniqueness against those writers. The unchanged frontend still sends independent PATCH requests and can produce duplicate ranks.

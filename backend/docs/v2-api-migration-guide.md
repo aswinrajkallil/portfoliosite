@@ -1,0 +1,9 @@
+# Adopting V2 one screen at a time
+
+1. Keep the existing frontend shipping against v1. The current public SiteProvider and prerender load /api/site. React admin and the backend-hosted JSON admin consume bare arrays/full records, login/me/logout and special settings, chat, message and upload routes. No switch is required for this backend release.
+2. In a separately authorized client change, introduce a V2 transport adapter that unwraps data, reads pagination, maps error.details to form fields, handles 401 and keeps credentials included. Preserve the existing API base and cookie settings. V2 logout returns 200 with data:{}, legacy returns 204.
+3. Switch overview to one authenticated dashboard request. Use the existing readiness endpoint if the screen needs server health. A zero count differs from a failed dashboard request.
+4. Adopt the inbox list with explicit sort/filter/page. Reset page on filter changes, retain _id as selection key, and fetch full private detail only after selection using the existing authenticated detail endpoint. Existing inbox actions stay on v1.
+5. For content list pages use server totals and filters actually implemented. Public project slug lookup remains distinct from admin ID lookup. For a drag operation read the full order snapshot including hidden drafts, build one full permutation and send one revision-checked POST. On 409 reload and let the admin reapply their intent.
+6. For profile edits retain the observed ID. Keep intentional Settings overrides and edit SEO as a nested subset. Stored SEO alone does not change the current frontend prerender. Media reviews remain dry-run even when eligible.
+7. Compare the same fixtures and failures in both versions before moving the public site/build. Unwrap /api/v2/site before passing it into the existing site context or prerender. Keep legacy reads as a per-screen rollback option. No deprecation, data migration, frontend edit or feature flag was applied.

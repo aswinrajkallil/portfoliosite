@@ -1,0 +1,13 @@
+# Controlled release procedure — proposed only
+
+1. Release owner approves index reconciliation separately. Compare the explicit five paths in release-candidate-verification.md, select the desired docs, verify full staged snapshot, then assign an immutable release/build identifier and retain the prior compatible artifact.
+2. Re-run syntax/lint/full tests and Phase 7 rehearsal in an authorized fixture context; verify deployable inventory excludes secrets. Record exact versions, checksums, staging smoke evidence, expected index definitions and operator contacts.
+3. DB and media owners validate environment segregation, backup availability, independent-host restore/PITR, original-file recovery and RTO/RPO. No backup, schema change or index creation is implicit in release approval. Review startup model.init behavior before any server boot on a target.
+4. Deploy only the candidate backend to approved staging. Keep existing frontend consumers on legacy routes, keep canonical planning shadow-only, and keep deletion execution disabled. Check TLS/cookies, private admin, health, public publication, transaction support and provider sinks. Resolve outstanding gates.
+5. Seek explicit production authorization for the exact artifact, target, time window, rollout method, observation duration and rollback authority. Separate approvals are required for data writes/migrations, index builds, provider actions, traffic switching and DNS. No such authorization exists now.
+6. If later approved, use the agreed deployment order and a bounded canary where supported. Verify liveness, readiness, read-only /api/site eight keys, V2 equivalence and counters. Use a designated test account/record only for separately authorized stateful smoke actions. Observe approved period with the monitoring checklist before expansion.
+7. Stop rollout for persistent unready instances, auth failure, publication leak, changed API contracts, unsafe media behavior, integrity differences, high unexplained 5xx or excessive latency against agreed thresholds.
+8. For an application-only rollback, restore the previously verified artifact/configuration through the authorized platform, preserve incoming data, verify health/auth/public routes and inbox/media consistency.
+9. If stored data changed incompatibly, freeze or journal writes, determine recovery point, restore to an isolated target, replay approved post-checkpoint changes and compare manifests. Use a reverse migration only where proven for that exact transform. Verify originals, record IDs and both API versions before separately approved traffic redirection. Record metrics, evidence and incident sign-off.
+
+**Current decision: BLOCKED.** No deployment/cutover action has been taken.

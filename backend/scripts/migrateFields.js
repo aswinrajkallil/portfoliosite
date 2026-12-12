@@ -66,7 +66,7 @@ async function migrateDates(collection, field, dryRun) {
           $convert: {
             input: `$${field}`,
             to: 'date',
-            onError: null,
+            onError: `$${field}`,
             onNull: null,
           },
         },

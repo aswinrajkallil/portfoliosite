@@ -10,6 +10,8 @@ import { runMigration } from '../scripts/migrateFields.js'
 import { hasPdfMagicBytes } from '../src/controllers/uploads.js'
 import { invalidate, chat, testChat } from '../src/controllers/chat.js'
 
+vi.mock('../src/services/mediaLifecycle.js', async () => (await import('./fixtures/mediaLifecycle.js')).mockMediaLifecycle())
+
 function query(value) {
   const result = {
     sort: vi.fn(() => result),
@@ -169,7 +171,7 @@ describe('uploads', () => {
     await request(app).patch('/api/admin/profile/id').send({imageUrl:'https://example.com/image.png'}).expect(401)
   })
 
-  it('persists the uploaded portrait before cleaning up the previous image', async () => {
+  it('persists the uploaded portrait and retains the previous asset', async () => {
     const client = await agent()
     const old = {_id:'id',imageUrl:'https://example.com/old.png',imagePublicId:'portfolio/profile/old'}
     const asset = {public_id:'portfolio/profile/new',secure_url:'https://res.cloudinary.com/demo/image/upload/portfolio/profile/new.png'}
@@ -187,7 +189,7 @@ describe('uploads', () => {
     expect(destroy).not.toHaveBeenCalled()
     await client.patch('/api/admin/profile/id').send(fields).expect(200)
     expect(write).toHaveBeenCalledWith(old,{$set:fields},{new:true})
-    expect(destroy).toHaveBeenCalledWith(old.imagePublicId)
+    expect(destroy).not.toHaveBeenCalled()
     models.profile.findOne.mockImplementation(()=>query({...old,...fields}))
     expect((await client.get('/api/site').expect(200)).body.profile.imageUrl).toBe(asset.secure_url)
   })
