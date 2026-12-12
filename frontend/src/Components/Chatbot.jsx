@@ -4,9 +4,9 @@ import {
   useRef,
   useEffect,
 } from "react";
-import { post } from "../lib/api.js";
+import { sendChat } from "../services/publicApi.js";
 
-import "./Chatbot.css";
+import "./Comms.css";
 
 function BotMessage({ text }) {
   const lines = text
@@ -56,7 +56,7 @@ const Chatbot = () => {
     if (!question.trim() || pending.current) return;
 
     pending.current = true;
-    const currentMessage = question.trim();
+    const currentMessage = question.trim().slice(0, 500);
 
     const userMessage = {
       sender: "user",
@@ -72,11 +72,7 @@ const Chatbot = () => {
     setLoading(true);
 
     try {
-      const data = await post("/api/chat", {
-        messages: [...messages.filter(m => m.sender === 'user' || !m.error).map(m => ({
-          role: m.sender === 'user' ? 'user' : 'assistant', content: m.text.slice(0, 500),
-        })), { role: 'user', content: currentMessage }].slice(-10),
-      });
+      const data = await sendChat(messages, currentMessage);
 
       setMessages((prev) => [
         ...prev,
@@ -87,13 +83,13 @@ const Chatbot = () => {
             "No response received.",
         },
       ]);
-    } catch {
+    } catch (error) {
 
       setMessages((prev) => [
         ...prev,
         {
           sender: "bot", error: true,
-          text: chatConfig.errorMessage ||
+          text: error.status === 429 ? 'Chat limit reached (50 requests per 15 minutes per IP). Please try again later.' : chatConfig.errorMessage ||
             "• Sorry, something went wrong.\n• Please try again later.",
         },
       ]);
@@ -106,30 +102,30 @@ const Chatbot = () => {
   if (chatConfig.enabled === false) return null
   const greeting = chatConfig.greeting || settings.chatbotGreeting
   return <>
-    <button type="button" className="press-launcher" ref={launcher} aria-expanded={open}
-      aria-controls={open ? 'press-chat' : undefined} aria-label={open ? 'Close chat' : 'Ask ' + assistantName}
+    <button type="button" className="npc-launcher" ref={launcher} aria-expanded={open}
+      aria-controls="npc" aria-label={open ? 'Close chat' : 'Ask ' + assistantName}
       onKeyDown={event => { if (open && event.key === 'Escape') close() }}
       onClick={() => open ? close() : setOpen(true)}>
-      {open ? 'Close chat ×' : 'Ask ' + assistantName}
+      ? {assistantName.toUpperCase()} AI
     </button>
-    {open && <aside id="press-chat" className="press-chat chatbot-window" role="dialog" aria-labelledby="press-chat-title"
+    {open && <aside id="npc" className="npc-popup" role="dialog" aria-labelledby="press-chat-title"
       onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close() } }}>
       <header className="tw-flex tw-items-center tw-justify-between tw-gap-3">
-        <div><h2 id="press-chat-title">{assistantName}</h2><span>{chatConfig.headerSubtitle || 'Portfolio Assistant'}</span></div>
-        <button type="button" aria-label="Close chat" onClick={close}>Close ×</button>
+        <div><h2 id="press-chat-title">{assistantName.toUpperCase()} · PORTFOLIO AI GUIDE</h2>{chatConfig.headerSubtitle && <span>{chatConfig.headerSubtitle}</span>}</div>
+        <button type="button" aria-label="Close chat" onClick={close}>×</button>
       </header>
-      <div ref={log} className="press-log" role="log" aria-live="polite">
-        {greeting && <div className="press-reply"><BotMessage text={greeting} /></div>}
-        {messages.map((msg, index) => <div key={index} className={msg.sender === 'user' ? 'press-question' : 'press-reply'}
+      <div ref={log} className="npc-log" role="log" aria-live="polite">
+        {greeting && <div className="msg"><BotMessage text={greeting} /></div>}
+        {messages.map((msg, index) => <div key={index} className={msg.sender === 'user' ? 'msg me' : 'msg'}
           data-error={msg.error || undefined}>
-          <span className="press-byline">{msg.sender === 'user' ? 'You' : assistantName}</span>
+          <span className="npc-byline">{msg.sender === 'user' ? 'You' : assistantName}</span>
           {msg.sender === 'user' ? msg.text : <BotMessage text={msg.text} />}
         </div>)}
-        {loading && <p role="status">Thinking…</p>}
+        {loading && <p role="status">THINKING<span className="blink" aria-hidden="true">...</span></p>}
       </div>
-      <div className="press-controls">
+      <div className="npc-controls">
         {!messages.length && <div className="tw-flex tw-flex-wrap tw-gap-2">
-          {chatConfig.suggestedQuestions?.map(question => <button key={question} onClick={() => sendMessage(question)}>{question}</button>)}
+          {chatConfig.suggestedQuestions?.map(question => <button aria-label={question} key={question} onClick={() => sendMessage(question)}>{question}</button>)}
         </div>}
         <form className="tw-flex tw-gap-2" onSubmit={event => { event.preventDefault(); sendMessage() }}>
           <textarea ref={inputRef} aria-label="Chat message" rows={2} maxLength={500}
@@ -138,7 +134,7 @@ const Chatbot = () => {
             onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault(); sendMessage()
             } }} />
-          <button type="submit" disabled={!input.trim() || loading}>Send</button>
+          <button type="submit" aria-label="Send chat message" disabled={!input.trim() || loading}>SEND</button>
         </form>
       </div>
     </aside>}

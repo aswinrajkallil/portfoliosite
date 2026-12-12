@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {list,remove,handleError} from './lib/adminApi.js'
-import {patch} from '../lib/api.js'
+import { markMessageRead } from './lib/adminApi.js'
 import {Badge,Button,ConfirmDialog,EmptyState,Skeleton} from './components/UI.jsx'
 
 export default function Messages({notify,onCounts}){
@@ -18,7 +18,7 @@ export default function Messages({notify,onCounts}){
     select(row._id)
     if(row.read)return
     setBusy(true)
-    try{const saved=await patch('/api/admin/messages/'+row._id+'/read');setRows(prev=>prev.map(r=>r._id===saved._id?saved:r))}
+    try{const saved=await markMessageRead(row._id);setRows(prev=>prev.map(r=>r._id===saved._id?saved:r))}
     catch(e){handleError(e,notify)}finally{setBusy(false)}
   }
   async function destroy(){

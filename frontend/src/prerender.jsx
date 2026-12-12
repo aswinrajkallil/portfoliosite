@@ -38,6 +38,5 @@ export function renderSite(site) {
     const body = renderToString(<SiteContext.Provider value={{site,source:'snapshot',loading:false,error:null}}>
         <NewspaperLayout><Home/></NewspaperLayout>
     </SiteContext.Provider>)
-    const more = site.projects.length > 4 ? renderToStaticMarkup(<noscript><section><h2>Project archive</h2>{site.projects.map(p=><article key={p._id || p.slug}><h3>{p.title}</h3><p>{p.summary || p.description}</p></article>)}</section></noscript>) : ''
-    return {head,body,state:more+'<script id="public-edition" type="application/json">'+safeJson(site)+'</script>'}
+    return {head,body,state:'<script id="public-edition" type="application/json">'+safeJson(site)+'</script>'}
 }

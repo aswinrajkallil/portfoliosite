@@ -1,0 +1,115 @@
+.portfolio-public[id="home"] {
+    --bg: #08081a;
+    --bg-2: #121238;
+    --panel: #0e0e29;
+    --ink: #f4f1e1;
+    --ink-soft: #b9b6c9;
+    --yellow: #ffd23f;
+    --red: #ff5a5a;
+    --cyan: #3de0ff;
+    --green: #5cf28b;
+    --purple: #a855f7;
+    --black: #000;
+    --pixel: 'Press Start 2P', 'Courier New', monospace;
+    --term: 'VT323', 'Courier New', monospace;
+    --astro-space: var(--bg);
+    --astro-surface: var(--panel);
+    --astro-glass: var(--panel);
+    --astro-line: var(--ink-soft);
+    --astro-ink: var(--ink);
+    --astro-muted: var(--ink-soft);
+    --astro-glow: var(--cyan);
+    --news-serif: var(--pixel);
+    --news-mono: var(--term);
+    isolation: isolate;
+    background: var(--bg);
+    color: var(--ink);
+    font: 23px/1.25 var(--term);
+    overflow-x: hidden;
+}
+/* Clip horizontally while keeping the viewport as the HUD's sticky scroll container. */
+@supports (overflow: clip) { .portfolio-public[id="home"] { overflow-x: clip; } }
+.portfolio-public[id="home"] :is(h1,h2,h3,h4) {
+    font-family: var(--pixel); font-weight: 400; line-height: 1.5; letter-spacing: normal;
+}
+.portfolio-public::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90;
+    background: repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);
+}
+.portfolio-public.calm::after { display: none; }
+.portfolio-public :is(#space,#cursor-canvas) { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.portfolio-public #space { z-index: 0; }
+.portfolio-public #cursor-canvas { z-index: 2147483647; }
+.portfolio-public .astro-shell { position: relative; z-index: 1; }
+@media (pointer:fine) {
+    .portfolio-public.rocket-cursor, .portfolio-public.rocket-cursor * { cursor: none !important; }
+}
+.portfolio-public .panel, .portfolio-public .orbit-card, .portfolio-public .edition-register article,
+.portfolio-public .dispatch-form, .portfolio-public .press-chat {
+    background: var(--panel); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--black); border-radius: 0;
+}
+.portfolio-public .panel { position: relative; }
+.portfolio-public[id="home"] .btn {
+    font: 11px/1.5 var(--pixel); text-decoration: none; display: inline-block;
+    background: var(--yellow); color: #1a1400; border: 4px solid var(--ink); border-radius: 0;
+    padding: 12px 14px; box-shadow: 5px 5px 0 var(--black); cursor: pointer;
+    transition: transform .1s steps(2), box-shadow .1s steps(2);
+}
+.portfolio-public[id="home"] .btn.alt { background: var(--bg-2); color: var(--ink); }
+.portfolio-public[id="home"] .btn.red { background: var(--red); color: #2a0000; }
+.portfolio-public[id="home"] .btn.cyan { background: var(--cyan); color: #00222a; }
+.portfolio-public[id="home"] .btn:is(:hover,:focus-visible) { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--black); }
+.portfolio-public[id="home"] .chips li {
+    font: 8px/1.5 var(--pixel); border: 3px solid var(--ink); border-radius: 0; padding: 6px 7px; background: var(--bg-2);
+}
+@keyframes portfolio-public-blink { to { visibility: hidden; } }
+.portfolio-public .blink { animation: portfolio-public-blink 1s steps(2,start) infinite; }
+.portfolio-public .hud {
+    position: sticky; top: 0; z-index: 20; background: var(--black); border-bottom: 4px solid var(--ink);
+    display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 18px;
+    padding: 10px clamp(12px,3vw,48px) 16px; font: 10px/1.6 var(--pixel);
+}
+.portfolio-public .hud nav, .portfolio-public .arcade-footer nav { display: flex; gap: 12px; flex-wrap: wrap; }
+.portfolio-public .hud nav a { padding-block: 4px; }
+.portfolio-public .player, .portfolio-public .hud a[aria-current] { color: var(--yellow); }
+.portfolio-public .stage-counter { color: var(--green); }
+.portfolio-public .stage-track { height: 6px; position: absolute; inset: auto 0 0; background: var(--bg-2); }
+.portfolio-public .stage-track i { display: block; width: 0; height: 100%; background: var(--green); transition: width .15s steps(4); }
+.portfolio-public .astro-hero { background: transparent; border: 0; border-radius: 0; }
+.portfolio-public .astro-hero #about { position: absolute; top: 0; }
+.portfolio-public .astro-intro { width: min(720px, 100%); padding: clamp(24px,5vw,72px) 0; }
+.portfolio-public .astro-name { font: 400 clamp(24px,4.2vw,62px)/1.5 var(--pixel); color: var(--yellow); }
+.portfolio-public .astro-role { font: 1.4em/1.15 var(--term); color: var(--cyan); }
+.portfolio-public .astro-bio { color: var(--ink); background: var(--bg); }
+.portfolio-public .news-section-title, .portfolio-public .dispatch-contact h2 { font-size: clamp(18px,2.4vw,38px); }
+.portfolio-public .news-section h3 { font-size: clamp(14px,1.5vw,23px); }
+.portfolio-public .arcade-footer { position: relative; padding: 52px 0 90px; display: grid; justify-items: start; gap: 16px; }
+.portfolio-public .arcade-footer h2 { color: var(--red); font-size: clamp(18px,2.5vw,36px); }
+.portfolio-public .arcade-footer nav a { color: var(--cyan); text-decoration: underline; }
+.portfolio-public :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+@media (max-width: 760px) {
+    .portfolio-public .hud { gap: 6px 10px; font-size: 8px; }
+    .portfolio-public .hud nav { order: 1; width: 100%; gap: 4px 12px; }
+    .portfolio-public .hud .btn { font-size: 8px; padding: 6px; }
+}
+.portfolio-public.calm, .portfolio-public.calm *, .portfolio-public.calm *::before, .portfolio-public.calm *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    .portfolio-public::after { display: none; }
+    .portfolio-public, .portfolio-public *, .portfolio-public *::before, .portfolio-public *::after {
+        animation: none !important; transition: none !important; scroll-behavior: auto !important;
+    }
+}
+
+.portfolio-public[id="home"] .astro-availability,
+.portfolio-public[id="home"] .orbit-meta { font-family: var(--term); font-size: 20px; }
+.portfolio-public[id="home"] :is(.orbit-status,.orbit-cover span,.press-launcher,.dispatch-field input,.dispatch-field textarea,.press-controls textarea,.press-question,.press-reply) { border-radius: 0; }
+.portfolio-public[id="home"] .press-launcher, .portfolio-public[id="home"] .dispatch-form button {
+    background: var(--yellow); color: var(--black); border: 3px solid var(--ink); box-shadow: 4px 4px var(--black); font: 10px/1.5 var(--pixel);
+}
+.portfolio-public[id="home"] .orbit-links a, .portfolio-public[id="home"] .orbit-detail a { font-size: 20px; }
+.portfolio-public.calm .tech-track { flex-wrap: wrap; width: auto; }
+
+/* The static offline hero also reserves room on narrow screens. */
+@media (max-width:759px) { .portfolio-public .astro-hero { min-height: max(620px,65vh); } }

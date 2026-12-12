@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react'
-import {get,patch,upload} from '../lib/api.js'
+import { getSettings, saveSettings, uploadSettingsAsset } from './lib/adminApi.js'
 import {handleError} from './lib/adminApi.js'
 import {useDraft,useUnsavedChanges} from './components/hooks.js'
 import {Button,FormField,TextInput,Textarea,Toggle,Skeleton} from './components/UI.jsx'
@@ -32,7 +32,7 @@ function SettingsForm({base,setBase,notify}){
     }
     if(Object.keys(invalid).length){setErrors(invalid);return}
     setBusy(true)
-    try{const updated=await patch('/api/admin/settings',body);setBase(updated);setDraft({});setErrors({});notify('Settings saved','success')}
+    try{const updated=await saveSettings(body);setBase(updated);setDraft({});setErrors({});notify('Settings saved','success')}
     catch(e){setErrors(handleError(e,notify))}
     finally{setBusy(false)}
   }
@@ -42,8 +42,8 @@ function SettingsForm({base,setBase,notify}){
     if(!(pdf?['application/pdf']:['image/jpeg','image/png','image/webp']).includes(file.type)||file.size>5*1024*1024){
       setErrors(prev=>({...prev,[key]:pdf?'Choose a PDF up to 5 MiB.':'Choose a JPEG, PNG or WebP up to 5 MiB.'}));return
     }
-    const data=new FormData();data.append(pdf?'file':'image',file);setBusy(true)
-    try{const asset=await upload('/api/admin/uploads'+(pdf?'/resume':''),data,{timeout:60000});change(key,asset.url)}
+    setBusy(true)
+    try{const asset=await uploadSettingsAsset(file,pdf);change(key,asset.url)}
     catch(e){
       handleError(e,notify)
       if(pdf)setErrors(prev=>({...prev,[key]:e.message}))
@@ -61,7 +61,7 @@ function SettingsForm({base,setBase,notify}){
 }
 export default function Settings({notify}){
   const [base,setBase]=useState(null),[error,setError]=useState(''),[attempt,retry]=useState(0)
-  useEffect(()=>{let active=true;get('/api/settings',{cache:'no-store'}).then(v=>{if(active)setBase(v)}).catch(e=>{if(active)setError(e.message)});return ()=>{active=false}},[attempt])
+  useEffect(()=>{let active=true;getSettings().then(v=>{if(active)setBase(v)}).catch(e=>{if(active)setError(e.message)});return ()=>{active=false}},[attempt])
   if(base)return <SettingsForm base={base} setBase={setBase} notify={notify}/>
   return error?<p>{error} <Button onClick={()=>retry(attempt+1)}>Retry</Button></p>:<Skeleton/>
 }

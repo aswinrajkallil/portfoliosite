@@ -1,38 +1,35 @@
-import { useState } from 'react'
 import { useSite } from '../data/useSite.js'
-import { optimizedImage } from '../lib/seo.js'
 import { httpUrl } from '../lib/editorialRecord.js'
 
-export default function Hero() {
-    const { settings, profile, projects } = useSite()
-    const [failedImage, setFailedImage] = useState('')
-    const name = settings.heroTitle || profile.name
-    const role = settings.heroSubtitle || profile.title
-    const introduction = settings.heroDescription || profile.introduction || profile.about
-    const image = profile.imageUrl && profile.imageUrl !== failedImage
-    const github = httpUrl(settings.socials.github)
+const sprite = ['....HHHHHHHH....','...HHHHHHHHHH...','...HSSSSSSSS H...','...HSEEEEEESH...',
+    '...HSSSSSSSS H...','....SSSSSSSS....','.....CCCCCC.....','...CCCCCCCCCC...',
+    '..CCYYYYYYYYCC..','..CCYCCCCCCYCC..','..SSCCCCCCCCSS..','..SSCCCCCCCCSS..',
+    '....BBBBBBBB....','....BBB..BBB....','....BBB..BBB....','...KKKK..KKKK...']
+const colors = { H:'#241b15', S:'#f5c29b', E:'#111122', C:'#3de0ff', Y:'#ffd23f', B:'#1e293b', K:'#f4f1e1' }
 
-    return <section id="about" className={image ? 'news-hero with-portrait' : 'news-hero'}>
-        <div className="news-byline">
-            <p className="news-greeting">Hello, I'm</p>
-            {name && <h2>{name}</h2>}
-            {role && <p className="news-label">{role}</p>}
-            {introduction && <p className="news-intro">{introduction}</p>}
-            <div className="news-actions">
-                {projects.some(project => project.published) && <a href="#projects">View Projects</a>}
-                <a href="#contact">Contact Me</a>
-            </div>
-            {(github || settings.email) && <div className="news-social">
-                {github && <a href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
-                {settings.email && <a href={'mailto:' + settings.email}>Email</a>}
-            </div>}
-            {profile.location && <p className="news-location">{profile.location}</p>}
-            {/* {settings.availability === true && <p className="news-available">Available for work</p>} */}
+export default function Hero() {
+    const {profile,settings} = useSite()
+    const resume = profile.resumeUrl || settings.resumeUrl || ''
+    const resumeHref = /^\/(?!\/)/.test(resume) ? resume : httpUrl(resume)
+    const availability = profile.availability ?? settings.availability
+    return <section id="start" className="hero-grid">
+        <div id="about">
+            <p className="arcade-tag">▸ PLAYER 1 READY · {profile.location || 'KOZHIKODE, IN'}</p>
+            <h1>{profile.name || 'ASWIN RAJ K C'}</h1>
+            <p className="tagline">{profile.headline || profile.bio || profile.introduction || profile.about || profile.title || settings.heroDescription}</p>
+            <p className="start-prompt blink">PRESS START TO EXPLORE</p>
+            <div className="btn-row"><a className="btn" href="#projects">▶ START GAME</a>
+                {resumeHref && <a className="btn alt" href={resumeHref} target="_blank" rel="noopener noreferrer">RÉSUMÉ ↗</a>}
+                <a className="btn cyan" href="#contact">✉ SEND TRANSMISSION</a></div>
+            {availability && <p className="avail"><span className="blink" aria-hidden="true">■</span> STATUS: {typeof availability === 'string' ? availability : 'OPEN FOR FULL-STACK ROLES'}</p>}
         </div>
-        {image && <aside><figure>
-            <img src={optimizedImage(profile.imageUrl,800)} width={400} height={500} fetchPriority="high" alt={(profile.name || name) + ", MERN stack developer in Kozhikode"}
-                onError={() => setFailedImage(profile.imageUrl)} />
-            <figcaption>Aswin Raj K C — Kozhikode, Kerala, India</figcaption>
-        </figure></aside>}
+        <div className="panel sprite-box">
+            <svg viewBox="0 0 16 16" role="img" aria-label="Pixel art developer avatar">
+                {sprite.flatMap((row,y) => [...row.replaceAll(' ','')].map((cell,x) => colors[cell] &&
+                    <rect key={16*y+x} x={x} y={y} width="1" height="1" fill={colors[cell]} />))}
+            </svg>
+            <dl className="stats-mini">{[['CLASS','FULL STACK DEV'],['MAIN STACK','MERN / POSTGRES'],['BASE','KOZHIKODE, KERALA'],['WEAPON','CLEAN ARCHITECTURE']].map(([label,value]) =>
+                <div key={label}><dt>{label}: </dt><dd>{value}</dd></div>)}</dl>
+        </div>
     </section>
 }

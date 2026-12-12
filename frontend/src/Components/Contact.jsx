@@ -1,130 +1,96 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSite } from '../data/useSite.js'
-import { useRef, useState } from "react";
-import { post } from "../lib/api.js";
-import './Contact.css';
+import { sendContact } from '../services/publicApi.js'
+import { RetroSFX } from '../utils/retroSfx.js'
+import { httpUrl } from '../lib/editorialRecord.js'
+import { origin } from '../lib/seo.js'
+import DefenseModal from './DefenseModal.jsx'
+import './Comms.css'
 
-const Contact = ({ section }) => {
-  const { settings } = useSite();
-  const form = useRef();
-
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState(null);
-
-  const validateForm = (name, email, message) => {
-    const newErrors = {};
-
-    if (!/^[A-Za-z ]+$/.test(name)) {
-      newErrors.name =
-        "Name should contain only letters and spaces";
+function DirectLinks(){
+    const {profile,settings}=useSite()
+    const [notice,setNotice]=useState('')
+    const timer=useRef(null)
+    useEffect(()=>()=>clearTimeout(timer.current),[])
+    const site=httpUrl(profile.portfolioUrl) || origin
+    const links=new Map([[site,'PORTFOLIO']])
+    for(const [name,url] of Object.entries(settings.socials || {})){
+        if(httpUrl(url)) links.set(httpUrl(url),name.toUpperCase())
     }
-
-    if (name.trim().length < 3) {
-      newErrors.name =
-        "Name must be at least 3 characters";
+    for(const entry of profile.socialLinks || []){
+        const url=httpUrl(entry)
+        if(url && !links.has(url)) links.set(url,new URL(url).hostname.toUpperCase())
     }
-
-    if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    ) {
-      newErrors.email =
-        "Please enter a valid email address";
+    const email=profile.email || settings.email
+    async function copy(){
+        try{await navigator.clipboard.writeText(site);RetroSFX.coin();setNotice('ACHIEVEMENT UNLOCKED · DOMAIN COPIED')}
+        catch{setNotice('Clipboard unavailable. Copy the portfolio link instead.')}
+        clearTimeout(timer.current)
+        timer.current=setTimeout(()=>setNotice(''),4500)
     }
-
-    if (message.trim().length < 15) {
-      newErrors.message =
-        "Message must be at least 15 characters";
-    }
-
-    return newErrors;
-  };
-
-  const sendEmail = async (e) => {
-    e.preventDefault();
-
-    const formData = new FormData(form.current);
-
-    const name = formData.get("name");
-    const email = formData.get("email");
-    const message = formData.get("message");
-
-    const validationErrors = validateForm(
-      name,
-      email,
-      message
-    );
-
-    if (
-      Object.keys(validationErrors).length > 0
-    ) {
-      setErrors(validationErrors);
-      form.current.elements.namedItem(Object.keys(validationErrors)[0])?.focus();
-
-      setStatus({
-        type: "error",
-        text: "Please fix the highlighted fields.",
-      });
-
-      return;
-    }
-
-    setErrors({});
-    setStatus(null);
-    setLoading(true);
-
-    const hint = setTimeout(() => setStatus({ type: "waiting", text: "Waking up the server…" }), 5000);
-    try {
-      await post("/api/contact", { name, email, message, website: formData.get("website") }, { timeout: 60000 });
-
-      setStatus({
-        type: "success",
-        text:
-          "Thank you for reaching out. Your message has been delivered successfully.",
-      });
-
-      form.current.reset();
-    } catch (error) {
-      if (error.status === 400) setErrors(Object.fromEntries(error.errors.map(({field, message}) => [field, message])));
-
-      setStatus({
-        type: "error",
-        text:
-          error.status === 400 ? "Please check the highlighted fields." :
-          error.status === 429 ? "Too many messages. Please try again later." :
-          "Unable to send your message right now. Please try again later.",
-      });
-    } finally {
-      clearTimeout(hint);
-      setLoading(false);
-    }
-  };
-
-  const fields = [
-    { name: 'name', label: 'Your name', placeholder: 'Full name', autoComplete: 'name' },
-    { name: 'email', label: 'Email address', placeholder: 'you@example.com', autoComplete: 'email' },
-    { name: 'message', label: 'Message', placeholder: 'Tell me about your project…' },
-  ]
-  return <section id={section.id} className="dispatch-contact tw-grid tw-gap-8">
-    <header>
-      <h2>{section.numeral}. {settings.contactTitle || section.label}</h2>
-      {settings.contactDescription && <p>{settings.contactDescription}</p>}
-      {settings.email && <a className="dispatch-email" href={'mailto:' + settings.email}>{settings.email}</a>}
-    </header>
-    <form ref={form} onSubmit={sendEmail} noValidate className="dispatch-form tw-grid tw-gap-4">
-      <input name="website" hidden aria-hidden="true" tabIndex={-1} autoComplete="off" defaultValue="" />
-      {fields.map(({ name, label, ...attributes }) => {
-        const props = { ...attributes, id: 'dispatch-' + name, name, required: true,
-          'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? 'error-' + name : undefined }
-        return <div className={'dispatch-field field-' + name} key={name}>
-          <label htmlFor={props.id}>{label}</label>
-          {name === 'message' ? <textarea {...props} rows={5} /> : <input {...props} type={name === 'email' ? 'email' : 'text'} />}
-          {errors[name] && <small id={'error-' + name}>{errors[name]}</small>}
-        </div>
-      })}
-      <button type="submit" disabled={loading}>{loading ? 'Sending message…' : 'Send message →'}</button>
-      <p className="dispatch-status" role="status">{status?.text}</p>
-    </form>
-  </section>
+    return <aside className="panel player"><h3>PLAYER 1 DIRECT LINKS</h3>
+        <p className="online">■ ONLINE · KOZHIKODE, IN</p>
+        <nav aria-label="Player contact links">{[...links].map(([url,label])=><a key={url} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
+            {email && <a href={'mailto:'+email}>{email}</a>}</nav>
+        <button type="button" className="btn alt" aria-label="Copy portfolio domain" onClick={copy}>COPY DOMAIN ▸ CLICK TO COPY</button>
+        {notice && <div role="status" className="panel toast">{notice}</div>}
+    </aside>
 }
 
-export default Contact
+export default function Contact(){
+    const form=useRef(null),pending=useRef(null),busy=useRef(false)
+    const [open,setOpen]=useState(false),[sending,setSending]=useState(false)
+    const [status,setStatus]=useState({text:'> READY.',kind:''})
+    function reportError(text){RetroSFX.boom(false);setStatus({text,kind:'err'})}
+    function prepare(e){
+        e.preventDefault()
+        if(busy.current || pending.current) return
+        const data=new FormData(form.current)
+        if(data.get('website')) return
+        const name=data.get('name').trim(),email=data.get('email').trim(),message=data.get('message').trim(),subject=data.get('subject').trim()
+        if(!name || !email || !message) return reportError('> ERROR: ENTER NAME, EMAIL & MESSAGE BEFORE LAUNCH.')
+        if(!/^[A-Za-z ]+$/.test(name) || name.length<3) return reportError('> ERROR: USE AT LEAST THREE LETTERS FOR YOUR CALLSIGN.')
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reportError('> ERROR: ENTER A VALID EMAIL FREQUENCY.')
+        if(message.length<15) return reportError('> ERROR: ENTER AT LEAST 15 CHARACTERS IN THE PAYLOAD.')
+        const body={name,email,message:subject?'Subject: '+subject+'\n\n'+message:message,website:''}
+        if(new TextEncoder().encode(JSON.stringify(body)).length>=128*1024) return reportError('> ERROR: SHORTEN PAYLOAD TO UNDER 128 KiB.')
+        pending.current=body
+        setStatus({text:'> AWAITING HUMAN PILOT VERIFICATION...',kind:''})
+        setOpen(true)
+    }
+    function abort(){pending.current=null;setOpen(false);setStatus({text:'> VERIFICATION ABORTED.',kind:''})}
+    const deliver=useCallback(async()=>{
+        const body=pending.current
+        if(!body || busy.current) return
+        pending.current=null;busy.current=true
+        setOpen(false);setSending(true);setStatus({text:'> TRANSMITTING...',kind:'sending'})
+        try{
+            await sendContact(body)
+            RetroSFX.win();form.current?.reset();setStatus({text:'> TRANSMISSION DELIVERED! ASWIN WILL RESPOND SOON.',kind:'done'})
+        }catch(error){
+            RetroSFX.boom(true)
+            const reason=error.status===429?'HOURLY LIMIT REACHED (5 SUBMISSIONS PER IP). TRY AGAIN LATER.':
+                error.errors?.map(field=>field.message).join(' ') || 'DELIVERY FAILED. PLEASE TRY AGAIN.'
+            setStatus({text:'> ERROR: '+reason,kind:'err'})
+        }finally{busy.current=false;setSending(false)}
+    },[])
+    return <section id="contact" className="contact">
+        <form ref={form} className="terminal" onSubmit={prepare} noValidate>
+            <h2>TRANSMIT MESSAGE<span className="blink">_</span></h2>
+            <p>Fill in your coordinates and clear the orbital defense check to send.</p>
+            <fieldset disabled={sending}>
+                <label>CALLSIGN (NAME)<input name="name" autoComplete="name" required /></label>
+                <label>FREQUENCY (EMAIL)<input name="email" type="email" autoComplete="email" required /></label>
+                <label>MISSION (SUBJECT)<input name="subject" /></label>
+                <label>PAYLOAD (MESSAGE)<textarea name="message" required /></label>
+                <input className="comms-trap" name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" />
+                <button type="submit" aria-label="Send message" className="btn transmit">▶ SEND MESSAGE</button>
+            </fieldset>
+            <p className="defense-badge">★ PROTECTED BY ARCADE ASTEROID DEFENSE CAPTCHA</p>
+            <div className={'bar '+status.kind} aria-hidden="true"><i /></div>
+            <p role="status" className={'status '+status.kind}>{status.text}</p>
+        </form>
+        <DirectLinks />
+        {open && <DefenseModal onAbort={abort} onVerified={deliver} />}
+    </section>
+}

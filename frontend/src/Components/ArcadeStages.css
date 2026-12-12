@@ -1,0 +1,81 @@
+.portfolio-public .hero-grid {
+    display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); align-items: center;
+    gap: clamp(30px,5vw,80px); min-height: 560px; padding: clamp(48px,7vw,100px) 0;
+}
+.portfolio-public .hero-grid h1 { font-size: clamp(26px,6vw,54px); color: var(--yellow); text-shadow: 5px 5px 0 var(--red),9px 9px 0 var(--black); margin: 18px 0 28px; }
+.portfolio-public .tagline { font-size: 26px; max-width: 38ch; }
+.portfolio-public .arcade-tag, .portfolio-public .game-count, .portfolio-public .start-prompt,
+.portfolio-public .stage-status, .portfolio-public .qstate, .portfolio-public .type,
+.portfolio-public .record-side, .portfolio-public .toast strong { font: 10px/1.65 var(--pixel); }
+.portfolio-public .arcade-tag, .portfolio-public .type, .portfolio-public .subtitle { color: var(--cyan); }
+.portfolio-public .game-count, .portfolio-public .start-prompt, .portfolio-public .avail span,
+.portfolio-public .unlocked, .portfolio-public .qstate.complete { color: var(--green); }
+.portfolio-public .start-prompt { margin: 24px 0 14px; }
+.portfolio-public .btn-row, .portfolio-public .chips { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.portfolio-public .avail { display: inline-block; border: 2px solid var(--green); padding: 4px 9px; margin-top: 20px; font-size: 19px; background: var(--panel); }
+.portfolio-public .sprite-box { padding: clamp(18px,3vw,38px); display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 20px; }
+.portfolio-public .sprite-box svg { width: min(56%,192px); aspect-ratio: 1; image-rendering: pixelated; shape-rendering: crispEdges; animation: arcade-avatar-bob 1.6s steps(4) infinite alternate; }
+@keyframes arcade-avatar-bob { to { transform: translateY(-8px); } }
+.portfolio-public .stats-mini { width: 100%; border-top: 3px solid var(--ink); padding-top: 12px; }
+.portfolio-public .stats-mini div { display: flex; flex-wrap: wrap; column-gap: .5ch; }
+.portfolio-public .stats-mini dt { color: var(--yellow); }
+.portfolio-public .game-section { padding: clamp(32px,5vw,70px) 0; border-top: 3px solid var(--ink); }
+.portfolio-public .game-section > header, .portfolio-public .stage-briefing header {
+    display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-bottom: 24px;
+}
+.portfolio-public .game-section h2 { font-size: clamp(20px,3.4vw,38px); margin-top: 8px; }
+.portfolio-public .game-section h3, .portfolio-public .stage-briefing h3 { font-size: clamp(15px,1.8vw,23px); margin: 12px 0; }
+.portfolio-public :is(.game-section,.stage-briefing) h4 { font-size: 10px; color: var(--yellow); margin: 18px 0 8px; }
+.portfolio-public .stages, .portfolio-public .inv { display: grid; gap: 30px; grid-template-columns: repeat(auto-fill,minmax(min(250px,100%),1fr)); }
+.portfolio-public .inv { grid-template-columns: repeat(auto-fill,minmax(min(240px,100%),1fr)); }
+.portfolio-public .stage-card, .portfolio-public .trophy, .portfolio-public .inv article {
+    min-width: 0; padding: 24px; text-align: left; overflow-wrap: anywhere;
+}
+.portfolio-public .stage-card, .portfolio-public .trophy { color: var(--ink); font: inherit; cursor: pointer; }
+.portfolio-public .stage-card { display: flex; flex-direction: column; align-items: flex-start; min-height: 230px; }
+.portfolio-public .stage-card > .arcade-tag { padding-right: 70px; }
+.portfolio-public .ribbon { position: absolute; right: -4px; top: 8px; background: var(--red); color: var(--black); padding: 6px; font: 8px/1.5 var(--pixel); }
+.portfolio-public .stage-card .stage-status { display: inline-block; border: 2px solid; padding: 4px 6px; margin-top: auto; }
+.portfolio-public .stage-card p { margin-bottom: 20px; }
+.portfolio-public .cleared .stage-status { color: var(--green); }
+.portfolio-public .progress .stage-status { color: var(--yellow); }
+.portfolio-public .locked .stage-status { color: var(--ink-soft); }
+.portfolio-public .stage-pointer { position: absolute; right: 16px; bottom: 16px; display: none; color: var(--yellow); }
+.portfolio-public .stage-card:is(:hover,:focus-visible) { border-color: var(--yellow); }
+.portfolio-public .stage-card:is(:hover,:focus-visible) .stage-pointer { display: block; }
+.portfolio-public .modal-backdrop { position: fixed; inset: 0; z-index: 1000; padding: 18px; display: grid; place-items: center; background: rgb(0 0 0 / 83%); }
+.portfolio-public .stage-briefing { width: min(100%,680px); max-height: 88dvh; overflow: auto; padding: clamp(18px,3vw,38px); overflow-wrap: anywhere; }
+.portfolio-public .brief-description { white-space: pre-line; }
+.portfolio-public .stage-briefing .btn-row { margin-top: 22px; }
+.portfolio-public .arcade-list { display: grid; gap: 22px; }
+.portfolio-public .quest, .portfolio-public .save { display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 22px; padding: clamp(18px,3vw,38px); }
+.portfolio-public .record-side { border-right: 3px solid var(--ink-soft); padding-right: 16px; color: var(--yellow); }
+.portfolio-public .qstate { display: inline-block; margin-top: 10px; }
+.portfolio-public .qstate.active { color: var(--red); }
+.portfolio-public .objectives { list-style: square; padding-left: 1.3em; }
+.portfolio-public .objectives li::marker { color: var(--green); }
+.portfolio-public .chips { list-style: none; padding: 0; margin: 10px 0; }
+.portfolio-public .trophy svg { margin-bottom: 14px; }
+.portfolio-public .toast.panel { position: fixed; z-index: 990; bottom: 20px; left: 50%; transform: translateX(-50%); width: min(480px,calc(100% - 36px)); padding: 16px 20px; animation: arcade-toast-in .2s steps(5); }
+.portfolio-public .toast strong { color: var(--yellow); }
+.portfolio-public .toast a { color: var(--cyan); text-decoration: underline; }
+@keyframes arcade-toast-in { from { transform: translate(-50%,100%); } }
+@media (max-width:819px) {
+    .portfolio-public .hero-grid, .portfolio-public .quest, .portfolio-public .save { grid-template-columns: minmax(0,1fr); }
+    .portfolio-public .record-side { border-right: 0; border-bottom: 3px solid var(--ink-soft); padding-bottom: 12px; }
+}
+
+/* The placeholder occupies the same first-row container as the live records. */
+.portfolio-public .game-section { --record-row: 200px; }
+.portfolio-public #projects { --record-row: 230px; }
+.portfolio-public #skills { --record-row: 150px; }
+.portfolio-public #education { --record-row: 150px; }
+.portfolio-public .game-records, .portfolio-public .game-records [data-placeholder] { min-height: var(--record-row); }
+.portfolio-public .game-records [data-placeholder] { border: 4px solid var(--bg-2); background: var(--panel); }
+.portfolio-public .game-records :is(.stages,.inv,.arcade-list) { grid-auto-rows: minmax(var(--record-row),auto); }
+.portfolio-public :is(.hero-grid,.game-section,.contact,.stage-card) { scroll-margin-top: var(--astro-scroll-offset, 96px); }
+.portfolio-public :is(.hero-grid,.stage-card,.cap-pad,.npc-popup) { min-width: 0; overflow-wrap: anywhere; }
+@media(max-width:819px) {
+    .portfolio-public #experience { --record-row: 260px; }
+    .portfolio-public #education { --record-row: 200px; }
+}

@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { SiteContext } from './site-context.js'
 
+/** @returns {import('./siteTypes.js').Site} */
 export function useSite() {
     const context = useContext(SiteContext)
     if (!context) throw new Error('useSite must be used inside SiteProvider')

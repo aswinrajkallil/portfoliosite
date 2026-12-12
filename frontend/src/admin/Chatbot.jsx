@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { get, patch, post } from '../lib/api.js'
+import { getChatConfig, resetChatConfig, saveChatConfig, testChatConfig } from './lib/adminApi.js'
 import { handleError } from './lib/adminApi.js'
 import { useDraft, useUnsavedChanges } from './components/hooks.js'
 import { Button, ConfirmDialog, FormField, Select, Skeleton, Textarea, TextInput, Toggle } from './components/UI.jsx'
 
-const endpoint = '/api/admin/chat-config'
 const groups = {
   General: ['enabled'],
   'Appearance text': ['assistantName', 'headerSubtitle', 'inputPlaceholder', 'greeting', 'errorMessage'],
@@ -53,10 +52,10 @@ function Editor({ base, setBase, notify }) {
     try {
       if (kind === 'test') {
         setReply('')
-        const result = await post(endpoint + '/test', { config: bodyFrom(draft,base), message }, { timeout: 35000 })
+        const result = await testChatConfig(bodyFrom(draft,base), message)
         setReply(result.reply)
       } else {
-        setBase(kind === 'reset' ? await post(endpoint + '/reset') : await patch(endpoint,bodyFrom(draft)))
+        setBase(kind === 'reset' ? await resetChatConfig() : await saveChatConfig(bodyFrom(draft)))
         setDraft({})
         setReply('')
         notify(kind === 'reset' ? 'Chatbot defaults restored' : 'Chatbot saved','success')
@@ -104,7 +103,7 @@ export default function Chatbot({ notify }) {
   const [attempt,retry] = useState(0)
   useEffect(() => {
     let active = true
-    get(endpoint,{cache:'no-store'}).then(result => { if (active) setBase(result) }).catch(e => {
+    getChatConfig().then(result => { if (active) setBase(result) }).catch(e => {
       if (active) { setError(e.message); handleError(e,notify) }
     })
     return () => { active = false }

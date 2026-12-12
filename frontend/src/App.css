@@ -14,3 +14,95 @@
     --success: #16a34a;
 }
 
+
+.portfolio-public {
+    --astro-space: #090b14;
+    --astro-surface: #141726;
+    --astro-glass: rgba(25, 28, 46, .82);
+    --astro-line: #383951;
+    --astro-ink: #f3f1ff;
+    --astro-muted: #b5b6cb;
+    --astro-glow: #c3b6ff;
+    --astro-font: Inter, system-ui, sans-serif;
+}
+.portfolio-public[id="home"] {
+    --news-paper: var(--astro-space);
+    --news-paper-light: var(--astro-surface);
+    --news-paper-dark: var(--astro-glass);
+    --news-ink: var(--astro-ink);
+    --news-ink-muted: var(--astro-muted);
+    --news-accent: var(--astro-glow);
+    --news-rule: var(--astro-line);
+    --news-serif: var(--astro-font);
+    padding: 0;
+    color-scheme: dark;
+    background: var(--astro-space);
+    color: var(--astro-ink);
+    font-family: var(--astro-font);
+}
+.portfolio-public .astro-shell {
+    max-width: 1440px;
+    margin: auto;
+    padding: 0 clamp(18px, 5vw, 80px);
+    overflow-wrap: anywhere;
+}
+.portfolio-public .astro-shell [id] { scroll-margin-top: var(--astro-scroll-offset, 84px); }
+.portfolio-public .astro-header, .portfolio-public .astro-footer,
+.portfolio-public .astro-header nav, .portfolio-public .astro-footer nav,
+.portfolio-public .astro-brand, .portfolio-public .astro-actions { display: flex; align-items: center; gap: 1.25rem; }
+.portfolio-public .astro-header {
+    position: sticky; top: 0; z-index: 12; justify-content: space-between;
+    min-height: 68px; background: rgba(9,11,20,.94);
+    border-bottom: 1px solid var(--astro-line);
+}
+.portfolio-public .astro-brand { gap: .65rem; font-weight: 600; letter-spacing: -.04em; }
+.portfolio-public .astro-brand::before {
+    content: ''; width: 17px; height: 17px; background: var(--astro-glow);
+    clip-path: polygon(50% 0,62% 36%,100% 50%,62% 63%,50% 100%,37% 63%,0 50%,37% 36%);
+}
+.portfolio-public .astro-brand:has(img)::before { display: none; }
+.portfolio-public .astro-brand img { width: 32px; height: 32px; object-fit: cover; border-radius: 50%; }
+.portfolio-public .astro-header nav, .portfolio-public .astro-footer nav { font-size: .85rem; flex-wrap: wrap; color: var(--astro-muted); }
+.portfolio-public .astro-shell a:hover { color: var(--astro-glow); }
+.portfolio-public .astro-resume, .portfolio-public .astro-toggle {
+    border: 1px solid var(--astro-line); border-radius: 2rem; padding: .45rem .95rem;
+    background: var(--astro-glass); color: var(--astro-ink); font: inherit;
+}
+.portfolio-public .astro-toggle { display: none; cursor: pointer; }
+.portfolio-public .astro-hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; align-items: center; min-height: clamp(460px,65vh,680px);
+    border: 1px solid var(--astro-line); border-radius: 24px; margin: 24px 0 40px;
+    background: radial-gradient(ellipse at 79% 43%,#393153 0%,#221f37 20%,transparent 56%),linear-gradient(115deg,#0e101b,#141524);
+}
+.portfolio-public .astro-canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.portfolio-public .astro-intro { width: 57%; padding: clamp(30px,4vw,64px); }
+.portfolio-public .astro-availability {
+    display: inline-flex; align-items: center; gap: .5rem; margin-bottom: 1.35rem;
+    color: #cbddd8; font: .72rem var(--news-mono);
+}
+.portfolio-public .astro-availability::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #82e6bb; box-shadow: 0 0 10px #82e6bb88; }
+.portfolio-public .astro-name { font-size: clamp(3rem,6.8vw,7rem); font-weight: 600; line-height: .99; letter-spacing: -.075em; text-wrap: balance; }
+.portfolio-public .astro-role { color: var(--astro-glow); margin-top: 1rem; font-size: clamp(1.05rem,1.65vw,1.6rem); line-height: 1.35; }
+.portfolio-public .astro-bio { max-width: 54ch; margin-top: 1rem; color: var(--astro-muted); line-height: 1.65; }
+.portfolio-public .astro-actions { margin-top: 1.8rem; gap: .65rem; flex-wrap: wrap; }
+.portfolio-public .astro-actions a { padding: .7rem 1.2rem; border: 1px solid var(--astro-line); border-radius: 2rem; background: var(--astro-glass); font-weight: 500; }
+.portfolio-public .astro-actions a[href="#projects"] { background: var(--astro-glow); color: #171322; }
+.portfolio-public .astro-actions span { margin-left: .65rem; }
+.portfolio-public .astro-footer { justify-content: space-between; border-top: 1px solid var(--astro-line); flex-wrap: wrap; padding: 32px 0 90px; }
+.portfolio-public .astro-footer p, .portfolio-public .astro-footer small { color: var(--astro-muted); }
+.portfolio-public .astro-footer small { width: 100%; }
+.portfolio-public .astro-shell .news-section { border-top: 1px solid var(--astro-line); }
+.portfolio-public .astro-shell .news-lead-story { background: var(--astro-glass); border: 1px solid var(--astro-line); border-radius: 18px; padding: clamp(16px,3vw,40px); }
+.portfolio-public .news-skip:focus { color: var(--astro-space); }
+@media (max-width: 900px) {
+    .portfolio-public .astro-toggle { display: block; }
+    .portfolio-public .astro-header nav { display: none; position: absolute; inset: 100% 0 auto; padding: 12px; background: var(--astro-surface); border: 1px solid var(--astro-line); border-radius: 12px; }
+    .portfolio-public .astro-header nav[data-open="true"] { display: grid; gap: 0; }
+    .portfolio-public .astro-header nav a { padding: .6rem 1rem; }
+}
+@media (max-width: 759px) {
+    .portfolio-public .astro-intro { width: 100%; padding: 205px clamp(20px,5vw,38px) 36px; }
+    .portfolio-public .astro-hero { background: radial-gradient(ellipse at 65% 17%,#312b4d,transparent 49%),#10111e; }
+    .portfolio-public .astro-footer { align-items: flex-start; flex-direction: column; }
+}

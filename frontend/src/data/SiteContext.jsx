@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { get } from '../lib/api.js'
+import { fetchSite, warmServer } from '../services/siteApi.js'
 import { SiteContext } from './site-context.js'
 
 const CACHE_KEY = 'portfolio-site-v1'
 const emptySite = { settings: {}, profile: {}, projects: [], skills: [], experience: [], certificates: [], education: [] }
-let pendingSiteRequest
-let healthWarmupStarted = false
 
 function isSitePayload(value) {
     return value !== null
@@ -32,22 +30,6 @@ function writeCache(value) {
     } catch {
         // Storage can be unavailable or full; the in-memory response remains usable.
     }
-}
-
-function fetchSite() {
-    if (!pendingSiteRequest) {
-        pendingSiteRequest = get('/api/site').finally(() => {
-            pendingSiteRequest = undefined
-        })
-    }
-
-    return pendingSiteRequest
-}
-
-function warmServer() {
-    if (healthWarmupStarted) return
-    healthWarmupStarted = true
-    void get('/api/health').catch(() => {})
 }
 
 export function SiteProvider({ children }) {

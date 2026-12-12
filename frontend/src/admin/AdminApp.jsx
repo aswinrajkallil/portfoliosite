@@ -1,6 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {get,post} from '../lib/api.js'
-import {list,handleError} from './lib/adminApi.js'
+import {getDashboardHealth,getSession,logoutSession,list,handleError} from './lib/adminApi.js'
 import {canLeave,clearDrafts} from './components/hooks.js'
 import {Badge,Button,PageHeader,EmptyState,Skeleton,Toast} from './components/UI.jsx'
 import ContentManager from './ContentManager.jsx'
@@ -53,10 +52,10 @@ function Shell({email,logout,notify}){
       }catch{card={error:true}}
       if(active)setCards(prev=>section==='messages' && prev.messages ? prev : {...prev,[section]:card})
     })
-    get('/health').then(r=>{if(active)setHealth(r.status)}).catch(e=>{if(active)setHealth(e.status===503?'unavailable':'unreachable')})
+    getDashboardHealth().then(r=>{if(active)setHealth(r.status)}).catch(e=>{if(active)setHealth(e.status===503?'unavailable':'unreachable')})
     return ()=>{active=false}
   },[])
-  async function signOut(){if(!canLeave())return;try{await post('/api/auth/logout');clearDrafts();logout()}catch(e){handleError(e,notify)}}
+  async function signOut(){if(!canLeave())return;try{await logoutSession();clearDrafts();logout()}catch(e){handleError(e,notify)}}
   return <><a className="skip" href="#admin-content">Skip to content</a>
     <header><Button className="menu" aria-expanded={drawer} aria-controls="admin-nav" onClick={()=>setDrawer(!drawer)}>Menu</Button><span>{email}</span><a href="/" target="_blank" rel="noreferrer">View site</a><Button onClick={signOut}>Sign out</Button></header>
     <div className="workspace"><nav ref={nav} onBlur={e=>{if(drawer && !e.currentTarget.contains(e.relatedTarget) && !e.relatedTarget?.closest(".menu"))setDrawer(false)}} id="admin-nav" aria-label="Admin sections" className={drawer?'open':''} onKeyDown={e=>{if(e.key==='Escape'){setDrawer(false);document.querySelector('.admin-shell .menu')?.focus()}}}>{sections.map(s=><div key={s}>{link(s,<>{label(s)} {s==='messages' && cards.messages?.unread!=null && <Badge>{cards.messages.unread}</Badge>}</>)}</div>)}</nav>
@@ -73,7 +72,7 @@ export default function AdminApp(){
   const owner=useRef(null)
   function signedIn(next){if(owner.current && owner.current!==next)clearDrafts();owner.current=next;setEmail(next);setError('')}
   useEffect(()=>{let active=true
-    get('/api/auth/me').then(r=>{if(active){owner.current=r.email;setEmail(r.email)}}).catch(e=>{if(active){if(e.status!==401)setError(e.message);setEmail(null)}})
+    getSession().then(r=>{if(active){owner.current=r.email;setEmail(r.email)}}).catch(e=>{if(active){if(e.status!==401)setError(e.message);setEmail(null)}})
     function expired(){setEmail(null);notify('Session expired, sign in again','error')}
     window.addEventListener('admin:expired',expired)
     return ()=>{active=false;window.removeEventListener('admin:expired',expired)}

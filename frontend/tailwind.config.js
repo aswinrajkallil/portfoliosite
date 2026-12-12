@@ -5,7 +5,7 @@ export default {
     corePlugins: { preflight: false },
     theme: {
         extend: {
-            colors: { paper: 'var(--news-paper)', ink: 'var(--news-ink)', editorial: 'var(--news-accent)' },
+            colors: { cosmic: 'var(--astro-space)', glow: 'var(--astro-glow)', glass: 'var(--astro-glass)', paper: 'var(--news-paper)', ink: 'var(--news-ink)', editorial: 'var(--news-accent)' },
             fontFamily: { editorial: ['var(--news-serif)'], metadata: ['var(--news-mono)'] },
         },
     },

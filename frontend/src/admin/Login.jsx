@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react'
-import {get,post} from '../lib/api.js'
+import { getSession, loginSession } from './lib/adminApi.js'
 import {FormField,TextInput,Button} from './components/UI.jsx'
 
 export default function Login({signedIn,initialError}) {
@@ -18,8 +18,8 @@ export default function Login({signedIn,initialError}) {
     if(Object.keys(fields).length){form.elements[Object.keys(fields)[0]].focus();return}
     setBusy(true)
     try {
-      await post('/api/auth/login',{email,password})
-      try { signedIn((await get('/api/auth/me')).email) }
+      await loginSession(email,password)
+      try { signedIn((await getSession()).email) }
       catch { setMessage('Signed in, but the browser did not keep the session. This usually means the API domain or cookie settings are wrong.') }
     } catch(error){
       if(error.status===429){const time=Date.now();setNow(time);setUntil(time+1000*(error.retryAfter ?? 900))}

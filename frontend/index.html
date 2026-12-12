@@ -9,8 +9,8 @@
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.json" />
     <!-- Search Console: paste the google-site-verification meta tag here. -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/playfair-display-latin-900-normal.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-latin-400-normal.woff2" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap" />
     <!--route-head-->
     <title>Aswin Raj K C | MERN Stack Developer, Kerala, India</title>
     <meta name="description" content="I'm a Computer Science graduate and aspiring Full Stack Developer from Kerala, India, passionate about turning ideas into meaningful digital experiences." />
@@ -31,14 +31,22 @@
   <body>
     <!--fallback-->
     <div id="root">
-      <main>
-        <h1>Aswin Raj K C</h1>
-        <p>I'm a Computer Science graduate and aspiring Full Stack Developer from Kerala, India, passionate about turning ideas into meaningful digital experiences.</p>
-        <a href="https://github.com/aswinrajkallil">GitHub</a>
-        <a href="https://www.linkedin.com/in/aswinrajkallil/">LinkedIn</a>
-      </main>
+      <div class="portfolio-public" id="home">
+        <main class="astro-shell">
+          <section class="astro-hero">
+            <div class="astro-intro">
+              <h1 class="astro-name">Aswin Raj K C</h1>
+              <p class="astro-bio">I'm a Computer Science graduate and aspiring Full Stack Developer from Kerala, India, passionate about turning ideas into meaningful digital experiences.</p>
+              <div class="astro-actions">
+                <a href="https://github.com/aswinrajkallil">GitHub</a>
+                <a href="https://www.linkedin.com/in/aswinrajkallil/">LinkedIn</a>
+                <a href="https://www.instagram.com/aswinraj.dev/">Instagram</a>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
-    <noscript><a href="https://www.instagram.com/aswinraj.dev/">Instagram</a></noscript>
     <!--end-fallback-->
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -1,0 +1,59 @@
+.portfolio-public .contact {
+    display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px;align-items:start;
+    padding:clamp(36px,6vw,80px) 0;border-top:3px solid var(--ink);
+}
+.portfolio-public .terminal {
+    position:relative;background:#02120a;color:var(--green);border:4px solid var(--ink);
+    box-shadow:8px 8px 0 #000;padding:24px;
+}
+.portfolio-public .terminal h2 {font-size:clamp(16px,2.2vw,28px);overflow-wrap:anywhere;margin-bottom:12px}
+.portfolio-public .terminal fieldset {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:0;min-width:0;margin:20px 0}
+.portfolio-public .terminal label,.portfolio-public .defense-badge,.portfolio-public .online {font:10px/1.7 var(--pixel)}
+.portfolio-public .terminal :is(input,textarea) {
+    display:block;width:100%;margin-top:6px;padding:8px 10px;border:3px solid var(--green);
+    background:transparent;color:var(--green);font:24px/1.2 var(--term);border-radius:0;
+}
+.portfolio-public .terminal textarea {min-height:110px;resize:vertical}
+.portfolio-public .terminal input.comms-trap {position:absolute;left:-10000px;width:1px;height:1px;padding:0}
+.portfolio-public[id="home"] .terminal .transmit {justify-self:start;background:var(--green);color:#02120a}
+.portfolio-public .defense-badge {display:inline-block;border:2px dashed var(--cyan);padding:8px;color:var(--cyan)}
+.portfolio-public .bar {height:8px;background:#183928;margin-top:16px}
+.portfolio-public .bar i {display:block;width:0;height:100%;background:var(--green)}
+.portfolio-public .bar.sending i {width:85%;animation:comms-transmit 1.4s steps(8) infinite alternate}
+.portfolio-public .bar.done i {width:100%;transition:width .25s steps(6)}
+@keyframes comms-transmit {from {width:10%}}
+.portfolio-public .terminal .status {min-height:2.4em;margin-top:6px}
+.portfolio-public .terminal .err,.portfolio-public .msg[data-error] {color:var(--red)}
+.portfolio-public .contact aside.player {padding:24px;color:var(--ink);min-width:0}
+.portfolio-public .contact aside h3 {font-size:clamp(14px,2vw,22px)}
+.portfolio-public .online {color:var(--green);margin-top:14px}
+.portfolio-public .contact nav {display:grid;gap:10px;margin:22px 0;color:var(--cyan)}
+.portfolio-public .contact nav a,.portfolio-public .contact .toast {overflow-wrap:anywhere}
+.portfolio-public .defense-backdrop {position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgb(0 0 0 / 85%)}
+.portfolio-public #captcha-modal {width:min(680px,96vw);max-height:96dvh;overflow:auto;overscroll-behavior:contain;border:4px solid var(--cyan);background:#040410;color:var(--ink)}
+.portfolio-public #captcha-modal header,.portfolio-public .npc-popup header {display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cyan);color:#001a22;padding:10px}
+.portfolio-public #captcha-modal h2,.portfolio-public .npc-popup h2 {font-size:clamp(10px,1.5vw,15px)}
+.portfolio-public :is(#captcha-modal,.npc-popup) button:not(.btn) {background:var(--bg-2);color:var(--ink);border:2px solid var(--ink);font:10px/1.5 var(--pixel);padding:8px;cursor:pointer}
+.portfolio-public .cap-hud {display:flex;justify-content:space-between;gap:6px;padding:10px;font:clamp(8px,1.5vw,12px)/1.6 var(--pixel);color:var(--green)}
+.portfolio-public .cap-field {position:relative}
+.portfolio-public .cap-field canvas {display:block;width:100%;height:auto;aspect-ratio:660/360;touch-action:none;background:#09091b}
+.portfolio-public .cap-overlay {position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:12px;background:rgb(4 4 16 / 85%)}
+.portfolio-public .cap-overlay strong {font:clamp(12px,2vw,20px)/1.5 var(--pixel);color:var(--yellow)}
+.portfolio-public #cap-help {padding:8px 12px;font-size:20px}
+.portfolio-public .cap-pad {display:none;gap:8px;padding:8px}
+.portfolio-public .cap-pad button {flex:1;min-height:44px;touch-action:none;user-select:none}
+.portfolio-public .npc-launcher,.portfolio-public .npc-popup {position:fixed;right:20px}
+.portfolio-public .npc-launcher {bottom:20px;z-index:70;background:var(--cyan);color:#00222a;border:4px solid var(--ink);box-shadow:5px 5px 0 #000;font:12px/1.5 var(--pixel);padding:12px;cursor:pointer}
+.portfolio-public .npc-popup {bottom:84px;z-index:75;width:min(480px,94vw);max-height:calc(100dvh - 100px);display:flex;flex-direction:column;overflow:auto;background:var(--panel);border:4px solid var(--cyan);box-shadow:12px 12px 0 #000}
+.portfolio-public .npc-log {height:340px;min-height:60px;overflow:auto;overscroll-behavior:contain;padding:14px}
+.portfolio-public .msg {width:fit-content;max-width:92%;border:2px solid var(--cyan);padding:8px 12px;margin:0 0 12px;overflow-wrap:anywhere;white-space:pre-line}
+.portfolio-public .msg.me {margin-left:auto;border-color:var(--yellow)}
+.portfolio-public .npc-byline {display:block;color:var(--cyan);font:9px/1.6 var(--pixel)}
+.portfolio-public .msg.me .npc-byline {color:var(--yellow)}
+.portfolio-public .npc-controls {padding:12px;border-top:2px solid var(--cyan)}
+.portfolio-public .npc-controls form {display:flex;gap:8px;margin-top:8px}
+.portfolio-public .npc-controls textarea {min-width:0;flex:1;resize:none;background:var(--bg);color:var(--ink);padding:8px;border:2px solid var(--cyan);font:24px/1.2 var(--term)}
+.portfolio-public .npc-controls button:disabled {opacity:.55}
+@media(max-width:819px){.portfolio-public .contact {grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse),(max-width:640px){.portfolio-public .cap-pad {display:flex}}
+@media(max-width:640px){.portfolio-public .npc-popup {right:max(12px,3vw)}.portfolio-public .terminal {padding:18px}}

@@ -1,67 +1,70 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useSite } from '../data/useSite.js'
-import { optimizedImage } from '../lib/seo.js'
-import { coverUrl, dateRange, recordDate } from '../lib/editorialRecord.js'
-import { ExternalLink } from './EditorialRecord.jsx'
+import { recordDate, httpUrl } from '../lib/editorialRecord.js'
+import { Tags } from './EditorialRecord.jsx'
+import ArcadeSection from './ArcadeSection.jsx'
 
-
-function Experience({ record, open }) {
-    const description = record.description || ''
-    const long = description.length > 320
-    const title = record.role || record.title
-    return <article className="edition-career">
-        <p className="edition-date">{dateRange(record)}</p>
-        <div>
-            {title && <h3>{title}</h3>}
-            <p className="news-label">{[record.company, record.location].filter(Boolean).join(' · ')}</p>
-            {description && <p>{long ? description.slice(0, 300).replace(/\s+\S*$/, '') + '…' : description}</p>}
-            {long && <button type="button" onClick={event => open('experience', record, event.currentTarget)}>Read full experience</button>}
-        </div>
-    </article>
+export function Quests() {
+    const {experience} = useSite()
+    return <ArcadeSection id="experience" tag="QUEST LOG" title="EXPERIENCE" empty={!experience.length}>
+        <div className="arcade-list">{experience.map((job,i) => {
+            const active = job.current ?? job.active ?? false
+            const dates = [recordDate(job.startDate),active ? 'Present' : recordDate(job.endDate)].filter(Boolean).join(' – ')
+            const objectives = Array.isArray(job.objectives) && job.objectives.length ? job.objectives :
+                (job.description || '').split(/\r?\n/).map(line => line.replace(/^\s*[-•]\s*/, '').trim()).filter(Boolean)
+            return <article className="quest panel" key={job._id || i}>
+                <div className="record-side"><p>{dates.toUpperCase()}</p><span className={'qstate '+(active?'active':'complete')}>{active?'ACTIVE':'COMPLETED'}</span></div>
+                <div><h3>{job.company}</h3><p className="subtitle">{[job.role,job.location].filter(Boolean).join(' · ')}</p>
+                    {!!objectives.length && <><h4>OBJECTIVES</h4><ul className="objectives">{objectives.map((item,j) => <li key={j}>{item}</li>)}</ul></>}
+                    {!!job.techStack?.length && <><h4>EQUIPPED</h4><Tags values={job.techStack} /></>}
+                </div>
+            </article>
+        })}</div>
+    </ArcadeSection>
 }
 
-function Certificate({ record, open }) {
-    const src = coverUrl(record)
-    const [loaded, setLoaded] = useState('')
-    const [failed, setFailed] = useState('')
-    const hasImage = src && src !== failed
-    return <article className={'edition-credential' + (hasImage ? ' with-image' : '')}>
-        {hasImage && <button type="button" className="edition-thumbnail" disabled={loaded !== src}
-            aria-label={'Enlarge ' + record.title} onClick={event => open('certificates', record, event.currentTarget)}>
-            <img src={optimizedImage(src,400)} width={320} height={240} alt={record.title + ' certificate'} loading="lazy"
-                onLoad={() => setLoaded(src)} onError={() => setFailed(src)} />
-        </button>}
-        <div><h3>{record.title}</h3>
-            <p>{record.issuer}</p>
-            {record.description && <p>{record.description}</p>}
-        </div>
-        <div className="edition-credential-meta">
-            {record.issueDate && <p>{recordDate(record.issueDate)}</p>}
-            {record.credentialId && <p>Credential ID · {record.credentialId}</p>}
-            <ExternalLink url={record.verificationUrl}>Verify credential</ExternalLink>
-        </div>
-    </article>
+export function Trophies() {
+    const {certificates} = useSite()
+    const records = certificates.filter(c => c.published !== false)
+    const [selection,setSelection] = useState(null)
+    const trophy = selection && records.find(c => (c._id || c.title) === selection.id)
+    useEffect(() => {
+        if(!selection) return
+        const timer = setTimeout(() => setSelection(null),4500)
+        return () => clearTimeout(timer)
+    },[selection])
+    const url = trophy && (httpUrl(trophy.archiveUrl) || httpUrl(trophy.verificationUrl) || httpUrl(trophy.coverImage?.url))
+    return <ArcadeSection id="certificates" tag="TROPHY SHELF" title="CERTIFICATIONS" empty={!records.length}
+        count={'ACHIEVEMENTS '+records.length+' / '+records.length}>
+        <div className="inv">{records.map(cert => <button type="button" className="trophy panel" aria-label={cert.title + ', view achievement'} key={cert._id || cert.title}
+            onClick={() => setSelection({id:cert._id || cert.title})}>
+            <svg viewBox="0 0 16 16" width="48" height="48" aria-hidden="true" shapeRendering="crispEdges">
+                <path fill="var(--red)" d="M4 8h4v7l-2-2-2 2zm4 0h4v7l-2-2-2 2z" />
+                <path fill="var(--yellow)" d="M5 1h6v2h2v6h-2v2H5V9H3V3h2z" />
+                <path fill="var(--panel)" d="M7 3h2v2h2v2H9v2H7V7H5V5h2z" />
+            </svg>
+            <span className="type">{cert.type || 'CERTIFICATE'}</span><h3>{cert.title}</h3><p>{cert.issuer}</p>
+            <p className="unlocked">UNLOCKED{recordDate(cert.issueDate) && ': '+recordDate(cert.issueDate).toUpperCase()}</p>
+        </button>)}</div>
+        {trophy && createPortal(<aside className="toast panel" role="status"><strong>ACHIEVEMENT UNLOCKED</strong>
+            <p>{trophy.title} · {trophy.issuer}</p>
+            {url && <a href={url} target="_blank" rel="noopener noreferrer">VIEW ARCHIVE ↗</a>}
+        </aside>,document.getElementById('home'))}
+    </ArcadeSection>
 }
 
-function Education({ record }) {
-    const qualification = [...new Set([record.course, record.degree, record.field].filter(Boolean))].join(' · ')
-    return <article className="edition-academic">
-        <div><h3>{qualification || record.institution}</h3>
-            {qualification && <p>{record.institution}</p>}
-            {record.description && <p>{record.description}</p>}
-            {(record.grade || record.result) && <p>{record.grade || record.result}</p>}
-        </div>
-        <p className="edition-date">{dateRange(record)}</p>
-    </article>
-}
-
-export default function RecordSection({ kind, open, section }) {
-    const records = useSite()[kind]
-    const Entry = { experience: Experience, certificates: Certificate, education: Education }[kind]
-    return <>
-        <h2 className="news-section-title">{section.numeral}. {section.label}</h2>
-        <div className={'edition-register edition-' + kind}>
-            {records.map(record => <Entry key={record._id} record={record} open={open} />)}
-        </div>
-    </>
+export function SaveFile() {
+    const {education} = useSite()
+    return <ArcadeSection id="education" tag="SAVE FILE" title="EDUCATION" empty={!education.length}>
+        <div className="arcade-list">{education.map((entry,i) => {
+            const year = entry.graduationYear || recordDate(entry.endDate).split(' ').at(-1)
+            return <article className="panel save" key={entry._id || i}>
+                <div className="record-side"><span>SLOT {String(i+1).padStart(2,'0')}</span>
+                    <p>{[entry.status || (entry.current ? 'ACTIVE' : ''),year].filter(Boolean).join(' · ')}</p></div>
+                <div><h3>{entry.institution}</h3><p className="subtitle">{[...new Set([entry.degree,entry.course,entry.field,entry.affiliation].filter(Boolean))].join(' · ')}</p>
+                    {entry.description && <p>{entry.description}</p>}</div>
+            </article>
+        })}</div>
+    </ArcadeSection>
 }
