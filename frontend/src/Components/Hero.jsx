@@ -27,7 +27,7 @@ export default function Hero() {
                 {settings.email && <a href={'mailto:' + settings.email}>Email</a>}
             </div>}
             {profile.location && <p className="news-location">{profile.location}</p>}
-            {settings.availability === true && <p className="news-available">Available for work</p>}
+            {/* {settings.availability === true && <p className="news-available">Available for work</p>} */}
         </div>
         {image && <aside><figure>
             <img src={optimizedImage(profile.imageUrl,800)} width={400} height={500} fetchPriority="high" alt={(profile.name || name) + ", MERN stack developer in Kozhikode"}

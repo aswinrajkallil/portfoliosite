@@ -1,3 +1,4 @@
+import { toRoman } from '../lib/toRoman.js'
 import { useSiteData } from '../data/useSite.js'
 import { NewspaperNavigation } from './NewspaperHeader.jsx'
 import Hero from './Hero.jsx'
@@ -24,24 +25,28 @@ export default function Home() {
     }
     const hasSite = source !== 'none'
     const sections = [
-        { id: 'projects', label: 'Projects', visible: site.projects.some(p => p.published), body: <Projects open={open} /> },
-        { id: 'experience', label: 'Experience', visible: site.experience.length, body: <RecordSection open={open} kind="experience" /> },
-        { id: 'skills', label: 'Skills', visible: site.skills.length, body: <TechStack /> },
-        { id: 'certificates', label: 'Certificates', visible: site.certificates.length, body: <RecordSection open={open} kind="certificates" /> },
-        { id: 'education', label: 'Education', visible: site.education.length, body: <RecordSection open={open} kind="education" /> },
+        { id: 'home', label: 'Front Page', visible: true },
+        { id: 'projects', label: 'Projects', visible: site.projects.some(p => p.published), component: Projects },
+        { id: 'experience', label: 'Experience', visible: site.experience.length, component: RecordSection },
+        { id: 'skills', label: 'Skills', visible: site.skills.length, component: TechStack },
+        { id: 'certificates', label: 'Certificates', visible: site.certificates.length > 0, component: RecordSection },
+        { id: 'education', label: 'Education', visible: site.education.length, component: RecordSection },
+        { id: 'contact', label: 'Contact', visible: true },
     ].filter(section => section.visible)
+        .map((section, index) => ({ ...section, numeral: toRoman(index + 1) }))
+    const content = sections.slice(1, -1)
 
     return <>
         <NewspaperNavigation sections={sections} />
         <main id="news-main" tabIndex={-1}>
             {hasSite && <Hero />}
-            {sections.map(section => <section key={section.id} id={section.id} className="news-section">
-                {section.body}
+            {content.map(section => <section key={section.id} id={section.id} className="news-section">
+                {<section.component section={section} kind={section.id} open={open} />}
             </section>)}
             {hasSite && <div className="news-snake"><Snake /></div>}
-            <Contact />
+            {<Contact section={sections.at(-1)} />}
         </main>
-        {hasSite && <Footer sections={sections} />}
+        {hasSite && <Footer sections={content} />}
         {selected && <RecordDialog kind={selection.kind} record={selected} onClose={() => setSelection(null)} />}
     </>
 }

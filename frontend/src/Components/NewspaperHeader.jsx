@@ -6,7 +6,6 @@ import resume from '../assets/Aswinraj_resume.pdf'
 const publicationDate = new Intl.DateTimeFormat('en-IN', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata',
 })
-const numerals = { home: 'I', projects: 'II', experience: 'III', skills: 'IV', certificates: 'V', education: 'VI', contact: 'VII' }
 
 const subscribeToEdition = () => () => {}
 const today = () => publicationDate.format(new Date())
@@ -33,8 +32,7 @@ export function NewspaperNavigation({ sections }) {
     const { settings } = useSite()
     const ref = useRef(null)
     const [active, setActive] = useState('home')
-    const links = [{ id: 'home', label: 'Front Page' }, ...sections, { id: 'contact', label: 'Contact' }]
-    const targets = links.map(link => link.id).join(' ')
+    const targets = sections.map(link => link.id).join(' ')
     useEffect(() => {
         const nav = ref.current
         const sheet = nav.parentElement
@@ -59,8 +57,8 @@ export function NewspaperNavigation({ sections }) {
     }, [targets])
     return <nav ref={ref} className="news-navigation" aria-label="Portfolio sections">
         <div className="news-nav-links">
-            {links.map(({ id, label }) => <a href={'#' + id} key={id} aria-current={active === id ? 'location' : undefined}>
-                {numerals[id]}. {label}
+            {sections.map(({ id, label, numeral }) => <a href={'#' + id} key={id} aria-current={active === id ? 'location' : undefined}>
+                {numeral}. {label}
             </a>)}
         </div>
         <a className="news-resume" href={httpUrl(settings.resumeUrl) || resume} target="_blank" rel="noopener noreferrer">Resume ↗</a>

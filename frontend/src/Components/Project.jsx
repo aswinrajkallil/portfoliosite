@@ -25,13 +25,13 @@ function ProjectStory({ project, lead, open }) {
     </article>
 }
 
-export default function Projects({ open }) {
+export default function Projects({ open, section }) {
     const { settings, projects } = useSite()
     const { lead, archive } = selectPublicProjects(projects)
     const [expanded, setExpanded] = useState(false)
     if (!lead) return null
     return <>
-        <h2 className="news-section-title">{settings.roadmapTitle || 'Projects'}</h2>
+        <h2 className="news-section-title">{section.numeral}. {settings.roadmapTitle || section.label}</h2>
         {settings.roadmapDescription && <p className="news-deck">{settings.roadmapDescription}</p>}
         <ProjectStory project={lead} lead open={open} />
         {archive.length > 0 && <>

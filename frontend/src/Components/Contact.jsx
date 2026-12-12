@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { post } from "../lib/api.js";
 import './Contact.css';
 
-const Contact = () => {
+const Contact = ({ section }) => {
   const { settings } = useSite();
   const form = useRef();
 
@@ -104,9 +104,9 @@ const Contact = () => {
     { name: 'email', label: 'Email address', placeholder: 'you@example.com', autoComplete: 'email' },
     { name: 'message', label: 'Message', placeholder: 'Tell me about your project…' },
   ]
-  return <section id="contact" className="dispatch-contact tw-grid tw-gap-8">
+  return <section id={section.id} className="dispatch-contact tw-grid tw-gap-8">
     <header>
-      <h2>{settings.contactTitle || 'Contact'}</h2>
+      <h2>{section.numeral}. {settings.contactTitle || section.label}</h2>
       {settings.contactDescription && <p>{settings.contactDescription}</p>}
       {settings.email && <a className="dispatch-email" href={'mailto:' + settings.email}>{settings.email}</a>}
     </header>

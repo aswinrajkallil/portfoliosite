@@ -4,7 +4,6 @@ import { optimizedImage } from '../lib/seo.js'
 import { coverUrl, dateRange, recordDate } from '../lib/editorialRecord.js'
 import { ExternalLink } from './EditorialRecord.jsx'
 
-const headings = { experience: 'Experience', certificates: 'Certificates', education: 'Education' }
 
 function Experience({ record, open }) {
     const description = record.description || ''
@@ -56,11 +55,11 @@ function Education({ record }) {
     </article>
 }
 
-export default function RecordSection({ kind, open }) {
+export default function RecordSection({ kind, open, section }) {
     const records = useSite()[kind]
     const Entry = { experience: Experience, certificates: Certificate, education: Education }[kind]
     return <>
-        <h2 className="news-section-title">{headings[kind]}</h2>
+        <h2 className="news-section-title">{section.numeral}. {section.label}</h2>
         <div className={'edition-register edition-' + kind}>
             {records.map(record => <Entry key={record._id} record={record} open={open} />)}
         </div>
