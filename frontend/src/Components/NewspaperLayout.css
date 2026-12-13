@@ -72,7 +72,8 @@
 .portfolio-public .news-sheet [id] {scroll-margin-top:var(--news-nav-offset,64px);}
 .portfolio-public :focus-visible {outline:2px solid var(--news-accent); outline-offset:3px;}
 .portfolio-public .news-skip {position:fixed; left:1rem; top:-6rem; z-index:150; background:var(--news-ink); color:white; padding:10px;}
-.portfolio-public .news-skip:focus {top:1rem;}
+/* Only shown to keyboard users who press Tab; never for mouse clicks or script focus. */
+.portfolio-public .news-skip:focus-visible {top:1rem;}
 .portfolio-public .news-hero {display:grid; align-items:center; padding:44px 0 52px;}
 .portfolio-public .news-hero.with-portrait {grid-template-columns:minmax(0,1fr) 400px;}
 .portfolio-public .with-portrait .news-byline {padding-right:52px; border-right:1px solid var(--news-rule);}

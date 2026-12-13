@@ -1,11 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 
 const events=[
-    {name:'duel',duration:5000,interval:24000},
+    {name:'duel',duration:6200,interval:24000},
     {name:'crossing',duration:5400,interval:24000},
     {name:'meteor',duration:4200,interval:24000},
     {name:'visitor',duration:5000,interval:24000},
 ]
+
+// Duel timing: every `d` is a fraction (0-1) of the scene length, so the whole fight stays in sync
+// with the ship movement keyframes in ArcadeMotion.css (duel-a / duel-b). A bolt takes ~12% of the
+// scene to cross; the long one (run 560) flies past the alien while it dodges.
+const heroBolts=[{d:.14},{d:.24},{d:.34,run:560},{d:.5},{d:.58}]
+const alienBolts=[{d:.18},{d:.3},{d:.54}]
+const boltStyle=b=>({'--d':b.d,'--run':(b.run||415)+'px','--len':b.run?0.162:0.12})
+const heroHits=[.3,.66]
+const alienHits=[.26,.36,.62]
+const debris=Array.from({length:10},(_,i)=>{
+    const a=i*Math.PI/5+.3, r=70+(i%3)*20
+    return {dx:Math.round(Math.cos(a)*r)+'px',dy:Math.round(Math.sin(a)*r*.7)+'px',color:['#ffd23f','#ff5a5a','#f4f1e1'][i%3]}
+})
 
 export default function SpaceScenes({active}) {
     const layer=useRef(null)
@@ -55,7 +68,38 @@ export default function SpaceScenes({active}) {
         </svg>
         {scene&&<svg className={'space-event '+scene.name} style={{'--event-time':scene.duration+'ms'}} viewBox="0 0 800 230">
             <defs><g id="event-ufo"><ellipse rx="27" ry="6" fill="#96c7c6"/><path d="M-13-3q12-22 26 0" fill="#647eae"/></g></defs>
-            {scene.name==='duel'&&<><use href="#event-ufo" x="140" y="80"/><g className="escaping"><use href="#event-ufo" x="650" y="85"/></g><path className="shot" d="m175 80 65 1" stroke="#ffb0aa" strokeWidth="3"/><path className="return-shot" d="m610 87-48-1" stroke="#91e9ef" strokeWidth="3"/></>}
+            {scene.name==='duel'&&<>
+                {heroBolts.map((b,i)=><g key={'h'+i} transform="translate(192 95)"><g className="duel-bolt" style={boltStyle(b)}>
+                    <path d="M0 0h30" stroke="#3de0ff" strokeWidth="7" strokeLinecap="round" opacity=".35"/>
+                    <path d="M0 0h30" stroke="#e8fdff" strokeWidth="2.5" strokeLinecap="round"/></g></g>)}
+                {alienBolts.map((b,i)=><g key={'a'+i} transform="translate(608 95)"><g className="duel-bolt left" style={boltStyle(b)}>
+                    <path d="M-30 0h30" stroke="#ff5a5a" strokeWidth="7" strokeLinecap="round" opacity=".35"/>
+                    <path d="M-30 0h30" stroke="#ffe3d6" strokeWidth="2.5" strokeLinecap="round"/></g></g>)}
+                <g transform="translate(150 95)"><g className="duel-ship duel-a">
+                    <ellipse cy="4" rx="38" ry="9" fill="#8fd9e6"/>
+                    <path d="M-18 0q18-32 36 0Z" fill="#3de0ff"/>
+                    <path d="M-38 5q38 14 76 0q-4 8-38 8t-38-8Z" fill="#4a7f93"/>
+                    <rect x="34" y="2" width="14" height="5" rx="1.5" fill="#dff7fb"/>
+                    <g fill="#ffd23f"><circle cx="-22" cy="5" r="2.4"/><circle cy="7" r="2.4"/><circle cx="22" cy="5" r="2.4"/></g>
+                </g></g>
+                <g transform="translate(650 95)"><g className="duel-ship duel-b">
+                    <ellipse cy="4" rx="38" ry="9" fill="#ff9d94"/>
+                    <path d="M-18 0q18-32 36 0Z" fill="#8be28f"/>
+                    <path d="M-7-13-12-26M7-13 12-26" stroke="#8be28f" strokeWidth="2" fill="none"/>
+                    <g fill="#8be28f"><circle cx="-12" cy="-27" r="2.6"/><circle cx="12" cy="-27" r="2.6"/></g>
+                    <path d="M-38 5q38 14 76 0q-4 8-38 8t-38-8Z" fill="#a24f55"/>
+                    <rect x="-48" y="2" width="14" height="5" rx="1.5" fill="#ffd9d4"/>
+                    <g fill="#ffd23f"><circle cx="-22" cy="5" r="2.4"/><circle cy="7" r="2.4"/><circle cx="22" cy="5" r="2.4"/></g>
+                </g></g>
+                {heroHits.map(d=><g key={'fh'+d} transform="translate(190 95)"><path className="duel-flash" d="M0-17 4-4 17 0 4 4 0 17-4 4-17 0-4-4Z" fill="#e8fdff" style={{'--d':d}}/></g>)}
+                {alienHits.map(d=><g key={'fa'+d} transform="translate(612 95)"><path className="duel-flash" d="M0-17 4-4 17 0 4 4 0 17-4 4-17 0-4-4Z" fill="#fff1b0" style={{'--d':d}}/></g>)}
+                <g transform="translate(650 95)">
+                    <circle className="duel-core" r="26" fill="#ffd23f" style={{'--d':.7}}/>
+                    <circle className="duel-core" r="14" fill="#fff" style={{'--d':.7}}/>
+                    <circle className="duel-boom" r="30" fill="none" stroke="#ff5a5a" strokeWidth="4" style={{'--d':.7}}/>
+                    {debris.map((p,i)=><rect key={i} className="duel-debris" x="-3.5" y="-3.5" width="7" height="7" fill={p.color} style={{'--d':.7,'--dx':p.dx,'--dy':p.dy}}/>)}
+                </g>
+            </>}
             {scene.name==='crossing'&&<g className="flyby"><use href="#event-ufo" y="100"/></g>}
             {scene.name==='meteor'&&<g className="flyby"><path d="m0 70 85 9-9 3Z" fill="#bcdfff"/><circle cx="85" cy="80" r="3" fill="white"/></g>}
             {scene.name==='visitor'&&<g className="wave-visitor"><path d="M0 225v-45q20-44 47-10 8 24-19 41l8 14Z" fill="#8db99b"/><path d="m8 178 10 6-8 2Zm21 7 12-10-4 11Z" fill="#192c36"/><path className="wave-arm" d="m32 213 21-17 2-16 4 1 1 10 4-11 3 2-5 18-24 23Z" fill="#8db99b"/></g>}
