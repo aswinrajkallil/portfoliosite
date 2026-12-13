@@ -1,58 +1,99 @@
 import { useEffect, useRef } from 'react'
 
-export default function RocketCursor({active}) {
+// Places where the normal system cursor must stay visible (typing, pickers, open dialogs).
+const NATIVE_CURSOR = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog[open]'
+
+export default function RocketCursor({ active }) {
     const ref = useRef(null)
     useEffect(() => {
         if (!active) return
-        const cursor = ref.current, root = cursor.closest('.portfolio-public')
-        const fine = matchMedia('(pointer:fine) and (hover:hover)')
-        let idleTimer, frame, point, x, y, scale = 1, interactive = false
-        function hide() {
-            clearTimeout(idleTimer)
+        const canvas = ref.current, ctx = canvas.getContext('2d')
+        if (!ctx) return
+        const root = canvas.closest('.portfolio-public')
+        const fine = window.matchMedia('(pointer:fine)')
+        let frame, x, y, angle = -.7, aim = angle, speed = 0, moved = 0, last = 0
+        let px, py, inside = false, recheckFrame
+        const particles = []
+        function stop() {
             cancelAnimationFrame(frame)
-            frame = undefined
+            frame = undefined; x = undefined; particles.length = 0
             root.classList.remove('rocket-cursor')
-
+            ctx.clearRect(0,0,canvas.width,canvas.height)
         }
-        function reset() { point = null; hide() }
-        function paint() {
-            frame = undefined
-            x += (point.x-x)*.65
-            y += (point.y-y)*.65
-            const target = interactive ? 1.3 : 1
-            scale += (target-scale)*.35
-            cursor.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`
-            if (Math.abs(point.x-x)+Math.abs(point.y-y)+Math.abs(scale-target)>.015) frame=requestAnimationFrame(paint)
+        function leave() { inside = false; stop() }
+        function draw(now) {
+            frame = requestAnimationFrame(draw)
+            // 12ms (not 16) so normal 60Hz frame-time jitter never skips a frame; 120Hz+ screens still draw at ~60fps
+            if (now-last < 12) return
+            const dt = Math.min(3,(now-last)/16)
+            last = now
+            // turn smoothly toward the direction of travel instead of snapping on every mouse event
+            angle += Math.atan2(Math.sin(aim-angle),Math.cos(aim-angle))*Math.min(1,.4*dt)
+            const moving = now-moved <= 90
+            const cos = Math.cos(angle), sin = Math.sin(angle)
+            ctx.clearRect(0,0,canvas.width,canvas.height)
+            particles.push({x:x-18*cos, y:y-18*sin,
+                dx:moving ? -cos*2+Math.random()-.5 : Math.random()-.5,
+                dy:moving ? -sin*2+Math.random()-.5 : -1,
+                life:moving ? 12 : 23, size:moving ? 3 : 4,
+                color:(moving ? ['#ffd23f','#ff5a5a'] : ['#cbd5e1','#94a3b8'])[Math.floor(Math.random()*2)]})
+            for (let i=particles.length-1;i>=0;i--) {
+                const p=particles[i]
+                p.life-=dt
+                if(p.life<=0) { particles.splice(i,1); continue }
+                p.x+=p.dx*dt; p.y+=p.dy*dt
+                ctx.globalAlpha=Math.min(1,p.life/15)
+                ctx.fillStyle=p.color; ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size)
+            }
+            ctx.globalAlpha=1; ctx.save(); ctx.translate(x,y); ctx.rotate(angle)
+            function triangle(color,ax,ay,bx,by,cx,cy) {
+                ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(cx,cy); ctx.closePath(); ctx.fill()
+            }
+            if(moving) triangle('#ffd23f',-16,-3,-16-Math.min(24,6+speed),0,-16,3)
+            triangle('#ff5a5a',-17,-10,-7,0,-17,10)
+            ctx.fillStyle='#f4f1e1'; ctx.fillRect(-17,-4,12,8)
+            triangle('#ff5a5a',-5,-4,0,0,-5,4)
+            ctx.fillStyle='#3de0ff'; ctx.fillRect(-10,-2,3,3); ctx.restore()
         }
-        function update(target) {
-            if (!point || document.hidden || !fine.matches || !root.contains(target) ||
-                target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog[open]')) return hide()
-            interactive = Boolean(target.closest('a[href],button,[role="button"],summary'))
-            if (!root.classList.contains('rocket-cursor')) { x=point.x; y=point.y }
-
-            root.classList.add('rocket-cursor')
-            if (frame===undefined) frame=requestAnimationFrame(paint)
+        function start() {
+            root.classList.add('rocket-cursor'); moved = last = performance.now(); frame = requestAnimationFrame(draw)
         }
-        function move(e) {
-            if (e.pointerType==='touch') return reset()
-            point={x:e.clientX,y:e.clientY}
-            update(e.target)
-            cursor.classList.remove('idle')
-            clearTimeout(idleTimer)
-            idleTimer=setTimeout(()=>cursor.classList.add('idle'),90)
+        function move(event) {
+            if (event.pointerType==='touch') return leave()
+            px = event.clientX; py = event.clientY; inside = true
+            if (!fine.matches || document.hidden || event.target.closest?.(NATIVE_CURSOR)) return stop()
+            if(x!==undefined) {
+                const dx=px-x,dy=py-y
+                // ignore sub-3px wiggles so the nose doesn't flick around when moving slowly
+                if(dx*dx+dy*dy>=9) aim=Math.atan2(dy,dx)
+                speed=Math.hypot(dx,dy)
+            }
+            x=px; y=py; moved=performance.now()
+            if(frame===undefined) start()
         }
-        function hitTest() { if(point) update(document.elementFromPoint(point.x,point.y)) }
-        const listeners=[[root,'pointermove',move],[root,'pointerover',move],[root,'pointerleave',reset],
-            [window,'blur',reset],[window,'resize',hitTest],[document,'scroll',hitTest,true],
-            [document,'visibilitychange',reset],[fine,'change',reset]]
-        listeners.forEach(([el,type,fn,capture])=>el.addEventListener(type,fn,capture))
-        return () => { reset(); listeners.forEach(([el,type,fn,capture])=>el.removeEventListener(type,fn,capture)) }
+        // When the page scrolls under a still mouse, whatever is under the pointer changes (e.g. a text box
+        // slides under it). Re-check so the system cursor comes back there and the rocket returns elsewhere.
+        function recheck() {
+            recheckFrame = undefined
+            if (!inside) return
+            const el = document.elementFromPoint(px,py)
+            if (!fine.matches || document.hidden || !el || !root.contains(el) || el.closest(NATIVE_CURSOR)) return stop()
+            if (frame===undefined) { x=px; y=py; start() }
+        }
+        function scheduleRecheck() { if (recheckFrame===undefined) recheckFrame = requestAnimationFrame(recheck) }
+        function resize() { canvas.width=window.innerWidth; canvas.height=window.innerHeight }
+        resize()
+        root.addEventListener('pointermove',move); root.addEventListener('pointerleave',leave)
+        window.addEventListener('resize',resize); window.addEventListener('blur',leave)
+        fine.addEventListener('change',leave); document.addEventListener('visibilitychange',leave)
+        document.addEventListener('scroll',scheduleRecheck,{capture:true,passive:true})
+        return () => {
+            cancelAnimationFrame(recheckFrame)
+            leave(); root.removeEventListener('pointermove',move); root.removeEventListener('pointerleave',leave)
+            window.removeEventListener('resize',resize); window.removeEventListener('blur',leave)
+            fine.removeEventListener('change',leave); document.removeEventListener('visibilitychange',leave)
+            document.removeEventListener('scroll',scheduleRecheck,{capture:true})
+        }
     },[active])
-    return <svg ref={ref} id="rocket-pointer" aria-hidden="true" viewBox="0 0 28 32">
-        <path fill="#ff5a5a" d="M5 10 1 18l7-1 8 9 1-8Z"/>
-        <path fill="#f4f1e1" d="m1 1 12 6 7 12-7 3L5 13Z"/>
-        <path fill="#ff5a5a" d="m1 1 8 4-5 4Z"/><circle cx="11" cy="12" r="3" fill="#3de0ff"/>
-        <g className="exhaust-smoke" fill="#94a3b8"><circle cx="19" cy="23" r="2"/><circle cx="23" cy="20" r="1.5"/></g>
-        <path className="exhaust-flame" fill="#ffd23f" d="m15 22 5-3 5 10Z"/>
-    </svg>
+    return <canvas id="cursor-canvas" ref={ref} aria-hidden="true" />
 }
