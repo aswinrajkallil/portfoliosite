@@ -1,9 +1,3 @@
-.portfolio-public #rocket-pointer { position:fixed; top:0; left:0; width:28px; height:32px; pointer-events:none; z-index:2147483647; transform-origin:0 0; display:none; }
-@media (pointer:fine) and (hover:hover) {
-    .portfolio-public.rocket-cursor #rocket-pointer { display:block; }
-    .portfolio-public.rocket-cursor :is(input,textarea,[contenteditable]) { cursor:text !important; }
-    .portfolio-public.rocket-cursor select { cursor:auto !important; }
-}
 .portfolio-public .arrival { position:fixed; inset:0; z-index:3000; display:grid; align-content:center; justify-items:center; gap:18px; background:#040e0c; color:#dcf8da; touch-action:none; transition:opacity 180ms ease; }
 .portfolio-public .arrival.fading { opacity:0; }
 .portfolio-public .arrival [role=status] { width:min(900px,100vw); text-align:center; font:12px var(--pixel); }
@@ -42,7 +36,3 @@
     .portfolio-public[id="home"]:not(.calm) :is(button,.btn,[role=button],nav a):not(:disabled):active { transform:scale(.97); }
 }
 .portfolio-public .stage-card:focus-visible::after {opacity:1}
-
-.portfolio-public #rocket-pointer .exhaust-smoke,.portfolio-public #rocket-pointer.idle .exhaust-flame { opacity:0; }
-.portfolio-public #rocket-pointer.idle .exhaust-smoke { animation:arcade-exhaust .7s ease-out infinite; }
-@keyframes arcade-exhaust { from {opacity:.7} to {opacity:0;transform:translate(3px,-6px)} }

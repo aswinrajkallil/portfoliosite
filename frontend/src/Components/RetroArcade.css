@@ -37,8 +37,9 @@
     background: repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);
 }
 .portfolio-public.calm::after { display: none; }
-.portfolio-public #space { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.portfolio-public :is(#space,#cursor-canvas) { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
 .portfolio-public #space { z-index: 0; }
+.portfolio-public #cursor-canvas { z-index: 2147483647; }
 .portfolio-public .astro-shell { position: relative; z-index: 1; }
 @media (pointer:fine) {
     .portfolio-public.rocket-cursor, .portfolio-public.rocket-cursor * { cursor: none !important; }
