@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../../../shared/portfolio.mjs'
 import {readFile} from 'node:fs/promises'
 import mongoose from 'mongoose'
 import bcrypt from 'bcryptjs'
@@ -28,9 +29,9 @@ try{
    await models[collection].updateOne(filter(record),{$setOnInsert:record},{upsert:true})
   }
  }
- const profile=inputs.profile.parse(await readSeed('profile'))
+ const profile=inputs.profile.parse({...await readSeed('profile'),email:CONTACT_EMAIL})
  await models.profile.updateOne({_id:'000000000000000000000003'},{$setOnInsert:profile},{upsert:true})
- const settings=settingsInput.parse(await readSeed('settings'))
+ const settings=settingsInput.parse({...await readSeed('settings'),email:CONTACT_EMAIL})
  await Settings.updateOne({_id:settingsId},{$setOnInsert:settings},{upsert:true})
  const existingSettings=await Settings.findById(settingsId).lean()
  await ChatConfig.updateOne({_id:chatConfigId},{$setOnInsert:defaults(existingSettings?.chatbotGreeting)},{upsert:true})

@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../../../shared/portfolio.mjs'
 import resumeUrl from '../assets/Aswinraj_resume.pdf'
 
 const heroDescription = 'Developed and contributed to the Nexus project over a period of 6 months, building features using the MERN stack. Collaborated on planning, implementation, testing, and deployment while gaining hands-on experience in full-stack development.'
@@ -8,11 +9,10 @@ export const fallbackSite = {
         heroSubtitle: 'MERN Stack Developer & Problem Solver',
         heroDescription,
         availability: true,
-        email: 'aswinrajcholakuzhi@gmail.com',
+        email: CONTACT_EMAIL,
         socials: {
             github: 'https://github.com/aswinrajkallil',
             linkedin: 'https://www.linkedin.com/in/aswinrajkallil/',
-            instagram: 'https://www.instagram.com/aswinraj.dev/',
         },
         resumeUrl,
         seo: {
@@ -62,11 +62,10 @@ export const fallbackSite = {
         name: 'Aswin Raj K C',
         title: 'MERN Stack Developer & Problem Solver',
         introduction: heroDescription,
-        email: 'aswinrajcholakuzhi@gmail.com',
+        email: CONTACT_EMAIL,
         socialLinks: [
             'https://www.linkedin.com/in/aswinrajkallil/',
             'https://github.com/aswinrajkallil',
-            'https://www.instagram.com/aswinraj.dev/',
         ],
     },
 }

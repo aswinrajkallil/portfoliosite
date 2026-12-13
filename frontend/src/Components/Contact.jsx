@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSite } from '../data/useSite.js'
 import { sendContact } from '../services/publicApi.js'
 import { RetroSFX } from '../utils/retroSfx.js'
-import { httpUrl } from '../lib/editorialRecord.js'
-import { origin } from '../lib/seo.js'
+import { CONTACT_EMAIL, playerLinks } from '../../../shared/portfolio.mjs'
 import DefenseModal from './DefenseModal.jsx'
 import './Comms.css'
 
@@ -12,28 +11,33 @@ function DirectLinks(){
     const [notice,setNotice]=useState('')
     const timer=useRef(null)
     useEffect(()=>()=>clearTimeout(timer.current),[])
-    const site=httpUrl(profile.portfolioUrl) || origin
-    const links=new Map([[site,'PORTFOLIO']])
-    for(const [name,url] of Object.entries(settings.socials || {})){
-        if(httpUrl(url)) links.set(httpUrl(url),name.toUpperCase())
-    }
-    for(const entry of profile.socialLinks || []){
-        const url=httpUrl(entry)
-        if(url && !links.has(url)) links.set(url,new URL(url).hostname.toUpperCase())
-    }
-    const email=profile.email || settings.email
+    const links=playerLinks(profile,settings)
     async function copy(){
-        try{await navigator.clipboard.writeText(site);RetroSFX.coin();setNotice('ACHIEVEMENT UNLOCKED · DOMAIN COPIED')}
-        catch{setNotice('Clipboard unavailable. Copy the portfolio link instead.')}
+        let copied=false
+        try {
+            await navigator.clipboard.writeText(CONTACT_EMAIL)
+            copied=true
+        } catch {
+            const field=document.createElement('textarea')
+            field.value=CONTACT_EMAIL
+            field.style.position='fixed'
+            field.style.opacity='0'
+            const previous=document.activeElement
+            document.body.append(field)
+            try {field.select();copied=document.execCommand('copy')} catch { /* Manual copy remains available. */ }
+            finally {field.remove();previous?.focus()}
+        }
+        if(copied) RetroSFX.coin()
+        setNotice(copied?'COPIED \u2713':'Select the email address to copy it manually.')
         clearTimeout(timer.current)
-        timer.current=setTimeout(()=>setNotice(''),4500)
+        timer.current=setTimeout(()=>setNotice(''),2000)
     }
     return <aside className="panel player"><h3>PLAYER 1 DIRECT LINKS</h3>
         <p className="online">■ ONLINE · KOZHIKODE, IN</p>
-        <nav aria-label="Player contact links">{[...links].map(([url,label])=><a key={url} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
-            {email && <a href={'mailto:'+email}>{email}</a>}</nav>
-        <button type="button" className="btn alt" aria-label="Copy portfolio domain" onClick={copy}>COPY DOMAIN ▸ CLICK TO COPY</button>
-        {notice && <div role="status" className="panel toast">{notice}</div>}
+        <nav aria-label="Player contact links">{[...links].map(([label,url])=><a key={url} href={url} target="_blank" rel="noopener noreferrer">{label.toUpperCase()} ↗</a>)}
+            <a href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a></nav>
+        <button type="button" className="btn alt" aria-label="Copy email address" onClick={copy}>COPY EMAIL ▸ CLICK TO COPY</button>
+        <span role="status" aria-live="polite">{notice}</span>
     </aside>
 }
 

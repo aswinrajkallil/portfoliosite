@@ -104,7 +104,7 @@ it('selects latest profile and preserves independently branded settings, publish
   const {body} = await request(app).get('/api/site').expect(200)
   expect(body).toMatchObject({profile:rows.profile[1], settings, projects:[rows.projects[0]], certificates:[rows.certificates[0]]})
   await request(app).get('/api/profile').expect(200,rows.profile[1])
-  await request(app).get('/api/settings').expect(200,settings)
+  await request(app).get('/api/settings').expect(200,{...settings,profileDisplayMode:'avatar'})
 })
 
 it.each(Object.keys(collections))('keeps all six admin CRUD wire contracts for %s', async key => {
@@ -146,15 +146,15 @@ it.each(['/api/auth','/api/admin/auth'])('rotates, expires and revokes the sessi
 })
 
 it('preserves settings siblings and existing Origin exceptions', async () => {
-  const settings = {socials:{github:origin,linkedin:origin+'/in'}}
+  const settings = {socials:{github:'https://github.com/fixture',linkedin:'https://linkedin.com/in/fixture'}}
   const write = vi.spyOn(Settings,'findByIdAndUpdate').mockResolvedValue(settings)
   const patch = () => request(app).patch('/api/admin/settings').set('Cookie',cookie)
   for (const header of [null,origin]) {
     const req = patch()
     if (header) req.set('Origin',header)
-    await req.send({socials:{github:origin}}).expect(200,settings)
+    await req.send({socials:{github:settings.socials.github}}).expect(200,{...settings,profileDisplayMode:'avatar'})
   }
-  expect(write.mock.calls[0][1]).toEqual({$set:{'socials.github':origin}})
+  expect(write.mock.calls[0][1]).toEqual({$set:{'socials.github':settings.socials.github}})
   await patch().set('Origin','https://foreign.invalid').send({}).expect(403)
 })
 

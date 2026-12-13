@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../../../shared/portfolio.mjs'
 import {z} from 'zod'
 import {models} from '../models.js'
 import {fail} from '../middleware/http.js'
@@ -8,7 +9,7 @@ export async function contact(req,res){
  if(!website){
   const saved=await models.messages.create({...data,read:false,emailFailed:false})
   try{
-   const response=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':String(saved._id)},body:JSON.stringify({from:process.env.CONTACT_FROM,to:[process.env.CONTACT_TO],reply_to:data.email,subject:'New portfolio message',text:data.name+' <'+data.email+'>\n\n'+data.message})})
+   const response=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':String(saved._id)},body:JSON.stringify({from:process.env.CONTACT_FROM,to:[CONTACT_EMAIL],reply_to:data.email,subject:'New portfolio message',text:data.name+' <'+data.email+'>\n\n'+data.message})})
    if(!response.ok)throw Object.assign(new Error('Resend rejected the notification'),{status:response.status})
   }catch(error){
    logger.error('Resend email notification failed',errorDetails(error))

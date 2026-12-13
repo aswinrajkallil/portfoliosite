@@ -1,3 +1,4 @@
+import {identityResponse} from './identity.js'
 import {afterMediaWrite,validateAttachments} from './mediaLifecycle.js'
 import {models} from '../models.js'
 import {Settings,settingsId} from '../models/portfolio.js'
@@ -10,17 +11,18 @@ export function required(row) {
   if (!row) throw fail(404,'Record not found')
   return row
 }
-export function list(name) {
+export async function list(name) {
   const sort=name==='messages'?{createdAt:-1}:name==='profile'?{updatedAt:-1}:orderSort
-  return models[name].find().sort(sort).lean()
+  const rows=await models[name].find().sort(sort).lean()
+  return name==='profile'?rows.map(row=>identityResponse(name,row)):rows
 }
-export async function get(name,id) {return required(await models[name].findById(id))}
+export async function get(name,id) {return identityResponse(name,required(await models[name].findById(id)))}
 export async function create(name,data,actor) {
   await validateAttachments(name,data)
   const row=await models[name].create(data)
   invalidate()
   await afterMediaWrite(name,null,row,actor)
-  return row
+  return identityResponse(name,row)
 }
 export async function update(name,id,data,actor) {
   const model=models[name]
@@ -38,13 +40,13 @@ export async function update(name,id,data,actor) {
   }
   invalidate()
   await afterMediaWrite(name,before,row,actor)
-  return row
+  return identityResponse(name,row)
 }
 export async function remove(name,id,actor) {
   const row=required(await models[name].findByIdAndDelete(id))
   invalidate()
   await afterMediaWrite(name,row,null,actor)
-  return row
+  return identityResponse(name,row)
 }
 function leafChanges(data,groups) {
   const changes={}
@@ -61,7 +63,7 @@ export async function saveSettings(data,actor) {
   if (Object.hasOwn(data,"resumeUrl") || Object.hasOwn(data.seo||{},"ogImage")) {
     await afterMediaWrite('settings',null,row,actor)
   }
-  return row
+  return identityResponse('settings',row)
 }
 async function configWithFallback(row) {
   const settings=row?.greeting?null:await Settings.findById(settingsId).lean()

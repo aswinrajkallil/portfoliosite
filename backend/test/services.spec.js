@@ -25,9 +25,9 @@ it('allows public media and metadata but excludes private top-level and nested f
 })
 it('limits provider facts and preserves independent public settings overrides',async()=>{
   vi.spyOn(models.profile,'findOne').mockReturnValue(documents({name:'Person',email:'private@example.org',session:'private'}))
-  vi.spyOn(Settings,'findById').mockReturnValue(documents({heroTitle:'Brand',socials:{github:'link',password:'private'},seo:{title:'SEO',token:'private'}}))
+  vi.spyOn(Settings,'findById').mockReturnValue(documents({heroTitle:'Brand',socials:{github:'https://github.com/fixture',password:'private'},seo:{title:'SEO',token:'private'}}))
   expect(await knowledgeSource('profile')).toEqual({name:'Person'})
-  expect(await settings()).toEqual({heroTitle:'Brand',socials:{github:'link'},seo:{title:'SEO'}})
+  expect(await settings()).toEqual({profileDisplayMode:'avatar',heroTitle:'Brand',socials:{github:'https://github.com/fixture'},seo:{title:'SEO'}})
 })
 it('allows an HTTP(S) résumé or an explicit clear and identifies the invalid field',()=>{
   for(const resumeUrl of ['https://example.org/resume.pdf','http://example.org/file','']) {
@@ -86,4 +86,11 @@ it('invalidates after settings writes and prevents stale in-flight fills from be
   expect((await cachedPrompt(loader)).system).toBe('new')
   expect((await cachedPrompt(loader)).system).toBe('new')
   expect(loader).toHaveBeenCalledTimes(1)
+})
+
+it('accepts both player images and rejects unknown display modes',()=>{
+  for (const profileDisplayMode of ['avatar','photo']) {
+    expect(settingsInput.parse({profileDisplayMode})).toEqual({profileDisplayMode})
+  }
+  expect(settingsInput.safeParse({profileDisplayMode:'video'}).success).toBe(false)
 })

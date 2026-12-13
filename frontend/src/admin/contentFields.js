@@ -4,7 +4,7 @@ export const fields = {
   experience: 'company* role description startDate endDate current order',
   education: 'institution* course* degree field startDate endDate description order',
   certificates: 'title* issuer* description credentialId coverImage verificationUrl issueDate expiryDate skills order published',
-  profile: 'name* title introduction about imageUrl resumeUrl email socialLinks location',
+  profile: 'name* title introduction about imageUrl resumeUrl socialLinks location',
 }
 export const groups = ['Frontend','Backend','Database','Tools']
 export const noun = {projects:'project',skills:'skill',experience:'experience',education:'education',certificates:'certificate',profile:'profile'}

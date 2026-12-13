@@ -20,7 +20,7 @@
  * @typedef {{name?:string, title?:string, introduction?:string, about?:string, imageUrl?:string,
  *   resumeUrl?:string, email?:string, socialLinks?:string[], location?:string}} Profile
  * @typedef {{heroTitle?:string, heroSubtitle?:string, heroDescription?:string, availability?:boolean,
- *   email?:string, location?:string, resumeUrl?:string, socials:{github?:string, linkedin?:string, instagram?:string},
+ *   profileDisplayMode?:"avatar"|"photo", email?:string, location?:string, resumeUrl?:string, socials:{github?:string, linkedin?:string},
  *   seo:{title?:string, description?:string, ogImage?:string}, connectTitle?:string, techStackTitle?:string,
  *   technologiesTitle?:string, technologiesDescription?:string, roadmapTitle?:string, roadmapDescription?:string,
  *   contactTitle?:string, contactDescription?:string, footerName?:string, footerTagline?:string,

@@ -57,7 +57,7 @@ Supply the remaining backend variables in Render's environment:
 | --- | --- |
 | `MONGODB_URI`, `JWT_SECRET` | Database connection and session signing. Use a JWT secret of at least 32 characters. |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Chatbot responses. |
-| `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO` | Contact email notifications. |
+| `RESEND_API_KEY`, `CONTACT_FROM` | Contact email notifications. |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image and résumé uploads. |
 
 Render supplies the listening port via `PORT`. Use `npm start` to launch the API.

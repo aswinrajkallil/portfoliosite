@@ -2,7 +2,7 @@ import {models} from '../models.js'
 import {Settings,settingsId} from '../models/portfolio.js'
 import {ChatConfig,chatConfigId,publicChatInput,resolveConfig} from '../models/chatConfig.js'
 import {orderSort} from './ordering.js'
-import {legacyIdentity,pickFields as pick} from './identity.js'
+import {identityResponse,pickFields as pick} from './identity.js'
 
 // Include historical fields used by the legacy renderer. Never pass a whole DB row to a caller.
 const fields = {
@@ -23,7 +23,7 @@ const knowledge = {
 }
 export function project(name,row,provider=false) {
   if (!row) return row
-  if (!provider && (name==='profile'||name==='settings')) return legacyIdentity(name,row)
+  if (!provider && (name==='profile'||name==='settings')) return identityResponse(name,row)
   const result = pick(row, provider ? knowledge[name] : fields[name]+' _id createdAt updatedAt __v')
   const image = value => value && typeof value === 'object' ? pick(value,'url publicId') : value
   if (result.coverImage) result.coverImage=image(result.coverImage)

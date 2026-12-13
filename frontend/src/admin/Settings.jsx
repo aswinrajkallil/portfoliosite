@@ -5,8 +5,8 @@ import {useDraft,useUnsavedChanges} from './components/hooks.js'
 import {Button,FormField,TextInput,Textarea,Toggle,Skeleton} from './components/UI.jsx'
 
 const groups={
-  Hero:'heroTitle heroSubtitle heroDescription availability',
-  'Contact and links':'email location socials.github socials.linkedin socials.instagram',
+  Hero:'heroTitle heroSubtitle heroDescription availability profileDisplayMode',
+  'Contact and links':'location socials.github socials.linkedin',
   Resume:'resumeUrl',
   'Section headings and copy':'connectTitle techStackTitle technologiesTitle technologiesDescription roadmapTitle roadmapDescription contactTitle contactDescription',
   Footer:'footerName footerTagline copyrightText',
@@ -14,11 +14,11 @@ const groups={
 }
 const isUrl=k=>k.startsWith('socials.') || ['resumeUrl','seo.ogImage'].includes(k)
 function validUrl(value){try{return ['http:','https:'].includes(new URL(value).protocol)}catch{return false}}
-function read(obj,key){return key.split('.').reduce((v,k)=>v?.[k],obj) ?? (key==='availability'?false:'')}
+function read(obj,key){return key.split('.').reduce((v,k)=>v?.[k],obj) ?? (key==='availability'?false:key==='profileDisplayMode'?'avatar':'')}
 function SettingsForm({base,setBase,notify}){
   const [draft,setDraft]=useDraft('settings',{})
   const [errors,setErrors]=useState({}),[busy,setBusy]=useState(false)
-  const changes=Object.entries(draft).filter(([k,v])=>v!==read(base,k))
+  const changes=Object.entries(draft).filter(([k,v])=>Object.values(groups).some(keys=>keys.split(' ').includes(k)) && v!==read(base,k))
   useUnsavedChanges(changes.length>0 || busy)
   function change(key,value){setDraft(prev=>({...prev,[key]:value}));setErrors(prev=>({...prev,[key]:undefined}))}
   async function save(e){
@@ -54,7 +54,7 @@ function SettingsForm({base,setBase,notify}){
     const props={value,onChange:e=>change(k,e.target.value)}
     const label=k==='availability'?'Show Available to Work badge':k.replace(/^.*\./,'').replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase())
     return <div key={k}><FormField label={label} error={errors[k]} hint={isUrl(k)&&read(base,k)?'A saved URL can be replaced but cannot be cleared.':undefined}>
-      {k==='availability'?<Toggle checked={value} onChange={e=>change(k,e.target.checked)}/>:k.toLowerCase().includes('description')?<Textarea {...props}/>:<TextInput {...props} type={isUrl(k)?'url':k==='email'?'email':'text'}/>}
+      {k==='profileDisplayMode'?<select {...props}><option value="avatar">Avatar</option><option value="photo">Photo</option></select>:k==='availability'?<Toggle checked={value} onChange={e=>change(k,e.target.checked)}/>:k.toLowerCase().includes('description')?<Textarea {...props}/>:<TextInput {...props} type={isUrl(k)?'url':k==='email'?'email':'text'}/>}
     </FormField>{['resumeUrl','seo.ogImage'].includes(k) && <div><label>{k==='resumeUrl'?'Upload PDF':'Upload image'} <input type="file" accept={k==='resumeUrl'?'application/pdf':'image/jpeg,image/png,image/webp'} onChange={e=>{void pick(e.target.files[0],k);e.target.value=''}}/></label> {validUrl(value)&&<a href={value} target="_blank" rel="noreferrer">Open ↗</a>}</div>}
     </div>
   })}</details>)}</fieldset><div className="settings-save panel"><span aria-live="polite">{changes.length?changes.length+' unsaved changes':'All changes saved'}</span><Button type="submit" disabled={!changes.length||busy}>Save settings</Button></div></form>

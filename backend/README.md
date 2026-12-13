@@ -25,7 +25,7 @@ Review the migration dry-run counts before applying it. `npm run migrate` fills 
 
 Copy `.env.example` to `.env`. Set `MONGODB_URI`, `JWT_SECRET` (at least 32 characters), `FRONTEND_ORIGINS`, `APP_URL`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Use a MongoDB user limited to the portfolio database. The test suite uses its in-memory MongoDB by default; `TEST_MONGODB_URI` is an optional override.
 
-Production also requires `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Startup errors list missing variable names without printing their values. `APP_URL` is compared as an origin, so a trailing slash is accepted. Production cookies require HTTPS. `COOKIE_SAME_SITE` accepts `strict`, `lax`, or `none` (`none` is allowed only in production).
+Production also requires `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `RESEND_API_KEY`, `CONTACT_FROM`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Startup errors list missing variable names without printing their values. `APP_URL` is compared as an origin, so a trailing slash is accepted. Production cookies require HTTPS. `COOKIE_SAME_SITE` accepts `strict`, `lax`, or `none` (`none` is allowed only in production).
 
 The server trusts one reverse proxy hop. The proxy must replace forwarded client addresses, and direct access to the app should be restricted. Rate limits and the five-minute chatbot cache are per process.
 
@@ -100,3 +100,5 @@ Tests use `mongodb-memory-server`; set `TEST_MONGODB_URI` to use a separate Mong
 ## Deployment
 
 For Render or another Node host, set `backend/` as the service root, use `npm ci` for installation, `npm start` to run, and `/health` as the readiness path. Set `NODE_ENV=production`, `APP_URL` to the backend HTTPS origin, and the production environment values listed above. Run the migration and seed once against the target database. Graceful SIGINT/SIGTERM shutdown closes the HTTP server and MongoDB connection after requests drain.
+
+Portfolio contact notifications use the address in `shared/portfolio.mjs`. Configure `CONTACT_FROM` as a verified Resend sender and provision the destination mailbox or forwarding alias.
