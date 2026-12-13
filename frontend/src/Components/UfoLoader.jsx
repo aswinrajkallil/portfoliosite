@@ -36,8 +36,9 @@ export default function UfoLoader({active,ready}) {
             window.removeEventListener('wheel',block)
             window.removeEventListener('keydown',key)
             siblings.forEach(el=>{el.inert=false})
-            const target=previous===document.body?document.querySelector('.news-skip'):previous
-            target?.focus({preventScroll:true})
+            // Give focus back only to something the visitor had focused. Never send it to the hidden
+            // "Skip to content" link: focus makes that link slide down over the navbar.
+            if(previous&&previous!==document.body&&previous.isConnected) previous.focus({preventScroll:true})
         }
     },[mounted])
     useEffect(()=>{
