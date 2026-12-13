@@ -2,6 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import Chatbot from './Chatbot.jsx'
 import ArcadeHud from './ArcadeHud.jsx'
 import ArcadeSpace from './ArcadeSpace.jsx'
+import SpaceScenes from './SpaceScenes.jsx'
+import UfoLoader from './UfoLoader.jsx'
 import RocketCursor from './RocketCursor.jsx'
 import { RetroSFX } from '../utils/retroSfx.js'
 import { useSiteData } from '../data/useSite.js'
@@ -9,6 +11,7 @@ import '../fonts.css'
 import './NewspaperLayout.css'
 import './PublicUtilities.css'
 import './RetroArcade.css'
+import './ArcadeMotion.css'
 
 const motionQuery = '(prefers-reduced-motion: reduce)'
 function subscribeMotion(notify) {
@@ -33,6 +36,8 @@ export default function NewspaperLayout({ children }) {
     }
     return <div className={'portfolio-public' + (fx ? '' : ' calm')} id="home" onClick={play}>
         <ArcadeSpace active={fx && !reduced} />
+        <SpaceScenes active={fx && !reduced} />
+        <UfoLoader active={fx && !reduced} ready={!loading || source!=='none'} />
         <RocketCursor active={fx && !reduced} />
         <a className="news-skip" href="#news-main">Skip to content</a>
         <ArcadeHud fx={fx} toggle={() => setPreference(!fx)} />

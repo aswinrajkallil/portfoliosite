@@ -1,0 +1,48 @@
+.portfolio-public #rocket-pointer { position:fixed; top:0; left:0; width:28px; height:32px; pointer-events:none; z-index:2147483647; transform-origin:0 0; display:none; }
+@media (pointer:fine) and (hover:hover) {
+    .portfolio-public.rocket-cursor #rocket-pointer { display:block; }
+    .portfolio-public.rocket-cursor :is(input,textarea,[contenteditable]) { cursor:text !important; }
+    .portfolio-public.rocket-cursor select { cursor:auto !important; }
+}
+.portfolio-public .arrival { position:fixed; inset:0; z-index:3000; display:grid; align-content:center; justify-items:center; gap:18px; background:#040e0c; color:#dcf8da; touch-action:none; transition:opacity 180ms ease; }
+.portfolio-public .arrival.fading { opacity:0; }
+.portfolio-public .arrival [role=status] { width:min(900px,100vw); text-align:center; font:12px var(--pixel); }
+.portfolio-public .arrival svg { display:block; width:100%; max-height:70vh; margin-bottom:16px; }
+.portfolio-public .arrival-stars,.portfolio-public .repair-spark { animation:arcade-twinkle 1.6s ease-in-out infinite alternate; }
+.portfolio-public .arrival-cow { animation:arcade-beam 4s ease-out both; }
+.portfolio-public .arrival-saucer,.portfolio-public .repair-ship { animation:arcade-hover 9s ease-in-out infinite alternate; }
+@keyframes arcade-twinkle { to {opacity:.25} }
+@keyframes arcade-beam { to {transform:translateY(-130px) rotate(-2deg);transform-origin:center} }
+@keyframes arcade-hover { to {transform:translate3d(5px,-9px,0)} }
+.portfolio-public .space-scenes { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+.portfolio-public .repair-ship { position:absolute; right:3%; top:38%; width:min(35vw,490px); opacity:.24; }
+.portfolio-public .repair-pilot,.portfolio-public .repair-arm,.portfolio-public .wave-arm { transform-box:fill-box; transform-origin:bottom left; animation:arcade-repair 2s ease-in-out infinite alternate; }
+@keyframes arcade-repair { to { transform:rotate(13deg) } }
+.portfolio-public .space-event { position:absolute; top:12%; width:100%; height:35%; opacity:.38; animation:arcade-event var(--event-time) both; }
+.portfolio-public .space-event.visitor { top:auto; bottom:0; height:auto; }
+.portfolio-public .flyby { animation:arcade-cross var(--event-time) linear both; }
+.portfolio-public .escaping { animation:arcade-escape var(--event-time) ease-in both; }
+.portfolio-public .shot,.portfolio-public .return-shot { animation:arcade-shot 1.2s linear 3 both; }
+.portfolio-public .return-shot { animation-direction:reverse; --travel:-385px; }
+@keyframes arcade-shot { from {opacity:0} 12%,75% {opacity:1} to {transform:translateX(var(--travel,385px));opacity:0} }
+.portfolio-public .wave-visitor { animation:arcade-peek var(--event-time) ease-in-out both; }
+@keyframes arcade-peek { 0%,100% {transform:translate(-55px,20px)} 25%,78% {transform:translate(0,0)} }
+@keyframes arcade-cross { from {transform:translate(-40px,-25px)} to {transform:translate(850px,45px)} }
+@keyframes arcade-escape { 65% {transform:none} to {transform:translate(180px,-90px)} }
+@keyframes arcade-event { 0%,100% {opacity:0} 12%,85% {opacity:.38} }
+@media (max-width:768px),(pointer:coarse),(update:slow) { .portfolio-public .space-scenes { display:none; } }
+.portfolio-public[id="home"] :is(button,.btn,[role=button],.hud nav a,.player nav a,.arcade-footer nav a) { transition:transform 200ms cubic-bezier(.2,.75,.3,1); }
+.portfolio-public[id="home"] .stage-card::after { content:""; position:absolute; inset:0; pointer-events:none; box-shadow:0 0 16px #ffd23f55; opacity:0; transition:opacity 200ms ease; }
+@media (prefers-reduced-motion:no-preference) {
+    .portfolio-public[id="home"]:not(.calm) :is(button,.btn,[role=button],.hud nav a,.player nav a,.arcade-footer nav a):not(:disabled):focus-visible { transform:translateY(-6px) scale(1.02); }
+    @media (hover:hover) {
+        .portfolio-public[id="home"]:not(.calm) :is(button,.btn,[role=button],.hud nav a,.player nav a,.arcade-footer nav a):not(:disabled):hover { transform:translateY(-6px) scale(1.02); }
+        .portfolio-public .stage-card:hover::after {opacity:1}
+    }
+    .portfolio-public[id="home"]:not(.calm) :is(button,.btn,[role=button],nav a):not(:disabled):active { transform:scale(.97); }
+}
+.portfolio-public .stage-card:focus-visible::after {opacity:1}
+
+.portfolio-public #rocket-pointer .exhaust-smoke,.portfolio-public #rocket-pointer.idle .exhaust-flame { opacity:0; }
+.portfolio-public #rocket-pointer.idle .exhaust-smoke { animation:arcade-exhaust .7s ease-out infinite; }
+@keyframes arcade-exhaust { from {opacity:.7} to {opacity:0;transform:translate(3px,-6px)} }

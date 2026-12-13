@@ -41,8 +41,10 @@
 .portfolio-public .progress .stage-status { color: var(--yellow); }
 .portfolio-public .locked .stage-status { color: var(--ink-soft); }
 .portfolio-public .stage-pointer { position: absolute; right: 16px; bottom: 16px; display: none; color: var(--yellow); }
-.portfolio-public .stage-card:is(:hover,:focus-visible) { border-color: var(--yellow); }
-.portfolio-public .stage-card:is(:hover,:focus-visible) .stage-pointer { display: block; }
+.portfolio-public .stage-card:focus-visible { border-color: var(--yellow); }
+@media (hover:hover) { .portfolio-public .stage-card:hover { border-color: var(--yellow); } }
+.portfolio-public .stage-card:focus-visible .stage-pointer { display: block; }
+@media (hover:hover) { .portfolio-public .stage-card:hover .stage-pointer { display: block; } }
 .portfolio-public .modal-backdrop { position: fixed; inset: 0; z-index: 1000; padding: 18px; display: grid; place-items: center; background: rgb(0 0 0 / 83%); }
 .portfolio-public .stage-briefing { width: min(100%,680px); max-height: 88dvh; overflow: auto; padding: clamp(18px,3vw,38px); overflow-wrap: anywhere; }
 .portfolio-public .brief-description { white-space: pre-line; }

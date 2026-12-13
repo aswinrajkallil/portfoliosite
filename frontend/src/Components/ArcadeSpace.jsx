@@ -40,11 +40,13 @@ export default function ArcadeSpace({ active }) {
             ctx.restore()
             for (let i=0;i<5;i++) {
                 ctx.save()
-                ctx.translate((w*(i+.3)/5+time*(1+i*.2))%(w+20)-10,h*((i*.237+.15)%1))
-                ctx.rotate(time*.04+i)
+                const depth=i%3
+                ctx.globalAlpha=.34+depth*.23
+                ctx.translate((w*(i+.3)/5+time*(.6+depth*1.4))%(w+20)-10,h*((i*.237+.15)%1))
+                ctx.rotate(time*(.023+depth*.014)+i)
                 ctx.beginPath()
                 for (let j=0;j<8;j++) {
-                    const angle=j*Math.PI/4, radius=4+i+2*Math.sin(j*4+i)
+                    const angle=j*Math.PI/4, radius=3+depth*3+2*Math.sin(j*4+i)
                     const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius
                     if(j===0) ctx.moveTo(x,y)
                     else ctx.lineTo(x,y)
@@ -53,12 +55,7 @@ export default function ArcadeSpace({ active }) {
                 ctx.fillStyle='#23234d'; ctx.strokeStyle='#7c7aa8'
                 ctx.fill(); ctx.stroke(); ctx.restore()
             }
-            const shipX = (time % 34)*((w+16)/7)-12
-            if(shipX<w) {
-                ctx.fillStyle='#3de0ff'; ctx.fillRect(shipX,h*.22,7,2)
-                ctx.fillStyle='#f4f1e1'; ctx.fillRect(shipX+2,h*.22-2,3,2)
-                ctx.fillStyle='#ff5a5a'; ctx.fillRect(shipX-3,h*.22,3,1)
-            }
+
         }
         function tick(now) {
             if(now-last>=48) { time+=Math.min(now-last,100)/1000; last=now; paint() }
@@ -71,12 +68,13 @@ export default function ArcadeSpace({ active }) {
         }
         function sync() {
             cancelAnimationFrame(frame)
-            if(active && !document.hidden) { last=performance.now(); frame=requestAnimationFrame(tick) }
+            if(active && !document.hidden && !matchMedia('(max-width:768px), (pointer:coarse), (update:slow)').matches && !navigator.connection?.saveData) { last=performance.now(); frame=requestAnimationFrame(tick) }
         }
         resize(); sync()
-        window.addEventListener('resize',resize)
+        function resized() { resize(); sync() }
+        window.addEventListener('resize',resized)
         document.addEventListener('visibilitychange',sync)
-        return () => { cancelAnimationFrame(frame); window.removeEventListener('resize',resize); document.removeEventListener('visibilitychange',sync) }
+        return () => { cancelAnimationFrame(frame); window.removeEventListener('resize',resized); document.removeEventListener('visibilitychange',sync) }
     },[active])
     return <canvas id="space" ref={ref} aria-hidden="true" />
 }
