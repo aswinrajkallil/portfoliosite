@@ -40,6 +40,11 @@ export function createApp(){
  app.use(['/api/auth','/api/admin/auth'],auth)
  app.use('/api/admin',authenticate(config.secret),adminContent)
  app.use('/api',publicContent)
+
+
+
+
+
  app.use(notFound,errorHandler)
  return app
 }
